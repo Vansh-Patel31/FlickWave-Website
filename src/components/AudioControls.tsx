@@ -1,4 +1,4 @@
-﻿import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Check, Filter } from 'lucide-react'
 import {
   EQ_BANDS,
@@ -33,8 +33,8 @@ export function AudioControls({
   return (
     <div className="space-y-8">
       {/* Braun-style 5-Band EQ Panel */}
-      <div className="rounded-2xl border border-black/[0.09] bg-white p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-black/[0.09] bg-white p-6 max-sm:p-4">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 max-sm:mb-4">
           <div>
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#6B6B73]">
               5-Band AudioFX Equalizer
@@ -44,7 +44,7 @@ export function AudioControls({
             </div>
           </div>
 
-          <div className="inline-flex rounded-full border border-black/[0.08] bg-[#F6F6F4] p-0.5">
+          <div className="inline-flex rounded-full border border-black/[0.08] bg-[#F6F6F4] p-0.5 max-sm:grid max-sm:w-full max-sm:grid-cols-4">
             {presetNames.map((name) => {
               const active = preset === name
               return (
@@ -53,7 +53,7 @@ export function AudioControls({
                   type="button"
                   onClick={() => onPresetChange(name)}
                   className={[
-                    'rounded-full px-3 py-1 text-[12px] font-medium transition-colors',
+                    'rounded-full px-3 py-1 text-[12px] font-medium transition-colors max-sm:px-2 max-sm:py-1.5 max-sm:text-center',
                     active
                       ? 'bg-[#0B0B0D] text-white'
                       : 'text-[#6B6B73] hover:text-[#0B0B0D]',
@@ -72,7 +72,7 @@ export function AudioControls({
             return (
               <div
                 key={label}
-                className="grid grid-cols-[56px_1fr_54px] items-center gap-4"
+                className="grid grid-cols-[56px_1fr_54px] items-center gap-4 max-sm:grid-cols-[44px_1fr_48px] max-sm:gap-2.5"
               >
                 <span className="font-mono text-[11px] text-[#6B6B73]">{label}</span>
                 <div className="relative flex items-center">
@@ -102,7 +102,7 @@ export function AudioControls({
       </div>
 
       {/* Smart Audio Filter Demo */}
-      <div className="rounded-2xl border border-black/[0.09] bg-[#F6F6F4] p-6">
+      <div className="rounded-2xl border border-black/[0.09] bg-[#F6F6F4] p-6 max-sm:p-4">
         <div className="flex items-center justify-between gap-4 border-b border-black/[0.08] pb-4">
           <div className="flex items-center gap-2.5">
             <Filter size={14} className="text-[#0B0B0D]" />

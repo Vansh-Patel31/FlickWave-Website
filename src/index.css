@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @theme {
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -211,12 +211,95 @@ body {
   animation: eqBreath 1.35s ease-in-out infinite;
 }
 
+/* Hardware button positions (desktop values unchanged) */
+.titanium-btn-vol-up {
+  left: -2.5px;
+  top: 128px;
+  height: 40px;
+}
+
+.titanium-btn-vol-down {
+  left: -2.5px;
+  top: 180px;
+  height: 40px;
+}
+
+.titanium-btn-power {
+  right: -2.5px;
+  top: 152px;
+  height: 64px;
+}
+
+@media (max-width: 1023px) {
+  .titanium-stage {
+    perspective: 1050px;
+    perspective-origin: 50% 46%;
+  }
+
+  .mobile-hero-halo {
+    background: radial-gradient(
+      62% 54% at 50% 50%,
+      rgba(11, 11, 13, 0.065) 0%,
+      rgba(229, 9, 20, 0.04) 44%,
+      rgba(255, 255, 255, 0) 78%
+    );
+  }
+
+  .mobile-walk-stage {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.92) 78%,
+      rgba(255, 255, 255, 0.72) 100%
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 14px 34px -22px rgba(11, 11, 13, 0.22);
+  }
+
+  .mobile-phone-dock {
+    position: relative;
+    width: 146px;
+    height: 300px;
+    flex-shrink: 0;
+  }
+
+  .mobile-phone-dock-inner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.475);
+    transform-origin: center center;
+  }
+
+  .mobile-card-perspective {
+    perspective: 960px;
+  }
+
+  .mobile-scroll-card {
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+}
+
 @media (max-width: 640px) {
+  .titanium-stage {
+    perspective: 960px;
+  }
+
   .titanium-chassis {
     width: 274px;
     height: 566px;
     border-radius: 44px;
     padding: 8px;
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+      inset 0 -1.5px 1.5px rgba(11, 11, 13, 0.18),
+      inset 1.5px 0 1.5px rgba(255, 255, 255, 0.7),
+      inset -1.5px 0 1.5px rgba(11, 11, 13, 0.16),
+      0 0 0 1px rgba(11, 11, 13, 0.14),
+      0 14px 32px -10px rgba(11, 11, 13, 0.16),
+      0 34px 72px -18px rgba(11, 11, 13, 0.24);
   }
   .titanium-back,
   .titanium-slice {
@@ -228,10 +311,74 @@ body {
   .titanium-screen {
     border-radius: 32px;
   }
+
+  .titanium-btn-vol-up {
+    top: 114px;
+    height: 36px;
+  }
+  .titanium-btn-vol-down {
+    top: 161px;
+    height: 36px;
+  }
+  .titanium-btn-power {
+    top: 136px;
+    height: 57px;
+  }
+
+  .mobile-phone-dock {
+    width: 134px;
+    height: 274px;
+  }
+
+  .mobile-phone-dock-inner {
+    transform: translate(-50%, -50%) scale(0.48);
+  }
+
+  .braun-slider {
+    height: 3px;
+  }
+  .braun-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+  }
+  .braun-slider::-webkit-slider-thumb:active {
+    transform: scale(1.16);
+  }
+  .braun-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 720px) {
+  .mobile-phone-dock {
+    width: 116px;
+    height: 238px;
+  }
+
+  .mobile-phone-dock-inner {
+    transform: translate(-50%, -50%) scale(0.415);
+  }
+}
+
+@keyframes mobileScrollCue {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+
+.mobile-scroll-cue-dot {
+  animation: mobileScrollCue 1.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eq-live-bar { animation: none; }
+  .eq-live-bar,
+  .mobile-scroll-cue-dot { animation: none; }
 }
 
 ::-webkit-scrollbar { width: 8px; }

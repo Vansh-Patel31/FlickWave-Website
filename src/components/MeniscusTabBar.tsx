@@ -1,4 +1,4 @@
-﻿import { motion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Home, Library, ListMusic, Search, Settings } from 'lucide-react'
 
 const TABS = [
@@ -30,7 +30,7 @@ export function MeniscusTabBar({
       aria-label="FlickWave navigation tabs"
       className={[
         'relative grid grid-cols-5 items-center rounded-full border backdrop-blur-xl select-none',
-        compact ? 'h-[46px] p-[3px]' : 'h-[62px] p-1.5',
+        compact ? 'h-[46px] p-[3px]' : 'h-[62px] p-1.5 max-sm:h-[56px] max-sm:p-1',
         dark
           ? 'border-white/[0.12] bg-[#141418]/80 shadow-[0_12px_28px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.16)]'
           : 'border-black/[0.08] bg-white/80 shadow-[0_14px_32px_-12px_rgba(11,11,13,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]',
@@ -47,7 +47,7 @@ export function MeniscusTabBar({
             aria-selected={isActive}
             onClick={() => onChange(index)}
             className={[
-              'relative z-10 flex h-full flex-col items-center justify-center gap-[2px] rounded-full transition-colors duration-200 focus:outline-none',
+              'relative z-10 flex h-full flex-col items-center justify-center gap-[2px] rounded-full transition-colors duration-200 focus:outline-none max-sm:active:scale-95',
               isActive
                 ? dark
                   ? 'text-white'
@@ -78,7 +78,7 @@ export function MeniscusTabBar({
             <span
               className={[
                 'relative z-10 font-medium leading-none tracking-[-0.01em]',
-                compact ? 'text-[7.5px]' : 'text-[11px]',
+                compact ? 'text-[7.5px]' : 'text-[11px] max-sm:text-[9.5px]',
               ].join(' ')}
             >
               {tab.label}

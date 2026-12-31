@@ -1,5 +1,5 @@
-﻿import { useEffect, useRef, useState } from 'react'
-import { motion, type MotionStyle } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, type MotionStyle, type MotionValue } from 'framer-motion'
 import { BatteryCharging, Signal, Wifi } from 'lucide-react'
 import { PhoneHomeScreen, PhoneLyricsScreen, PhonePlayerScreen } from './PhoneScreens'
 
@@ -16,6 +16,8 @@ interface Phone3DProps {
   motionStyle?: MotionStyle
   className?: string
   enableParallax?: boolean
+  scrollSheenX?: MotionValue<string>
+  scrollSheenOpacity?: MotionValue<number>
 }
 
 type ScreenshotKey = 'home' | 'player' | 'lyrics' | 'light'
@@ -62,6 +64,8 @@ export function Phone3D({
   motionStyle,
   className = '',
   enableParallax = true,
+  scrollSheenX,
+  scrollSheenOpacity,
 }: Phone3DProps) {
   const parallaxRef = useRef<HTMLDivElement>(null)
   const sheenRef = useRef<HTMLDivElement>(null)
@@ -91,7 +95,7 @@ export function Phone3D({
       if (parallaxRef.current) {
         parallaxRef.current.style.transform = `rotateX(${(-cy * 6).toFixed(3)}deg) rotateY(${(cx * 8).toFixed(3)}deg)`
       }
-      if (sheenRef.current) {
+      if (sheenRef.current && !scrollSheenX) {
         sheenRef.current.style.setProperty('--sheen-x', `${(cx * 28).toFixed(2)}%`)
       }
       rafId = requestAnimationFrame(tick)
@@ -104,7 +108,7 @@ export function Phone3D({
       window.removeEventListener('pointermove', onMove)
       cancelAnimationFrame(rafId)
     }
-  }, [enableParallax])
+  }, [enableParallax, scrollSheenX])
 
   const realSrcFor = (mode: ScreenMode) => {
     if (!isDark && screenshots.light && (mode === 'home' || mode === 'lyrics')) {
@@ -125,9 +129,9 @@ export function Phone3D({
             <div className="titanium-slice" aria-hidden="true" style={{ transform: 'translateZ(-3px)' }} />
 
             {/* Side hardware buttons */}
-            <span aria-hidden="true" className="titanium-btn -left-[2.5px] top-[128px] h-10" />
-            <span aria-hidden="true" className="titanium-btn -left-[2.5px] top-[180px] h-10" />
-            <span aria-hidden="true" className="titanium-btn -right-[2.5px] top-[152px] h-16" />
+            <span aria-hidden="true" className="titanium-btn titanium-btn-vol-up" />
+            <span aria-hidden="true" className="titanium-btn titanium-btn-vol-down" />
+            <span aria-hidden="true" className="titanium-btn titanium-btn-power" />
 
             <div className="titanium-bezel">
               <div
@@ -209,7 +213,19 @@ export function Phone3D({
                 </div>
 
                 {/* Dynamic diagonal glass sheen */}
-                <div ref={sheenRef} className="titanium-sheen" aria-hidden="true" />
+                {scrollSheenX ? (
+                  <motion.div
+                    ref={sheenRef}
+                    className="titanium-sheen"
+                    style={{
+                      x: scrollSheenX,
+                      opacity: scrollSheenOpacity ?? 0.68,
+                    }}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <div ref={sheenRef} className="titanium-sheen" aria-hidden="true" />
+                )}
               </div>
             </div>
           </div>
