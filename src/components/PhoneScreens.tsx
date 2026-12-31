@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Heart,
   Pause,
@@ -108,19 +108,19 @@ export function PhoneHomeScreen({
   return (
     <div
       className={[
-        'relative flex h-full flex-col justify-between px-4 pb-3 pt-1 transition-colors duration-500',
+        'relative flex h-full flex-col justify-between px-4 pb-3 pt-1 transition-colors duration-500 max-sm:px-3 max-sm:pb-2.5 max-sm:pt-0.5',
         dark ? 'bg-[#0B0B0D] text-[#F5F5F7]' : 'bg-[#FFFFFF] text-[#0B0B0D]',
       ].join(' ')}
     >
       <div>
-        <div className="mb-3 flex items-center justify-between px-0.5 pt-1">
+        <div className="mb-3 flex items-center justify-between px-0.5 pt-1 max-sm:mb-2 max-sm:pt-0.5">
           <div className="flex items-center gap-1.5">
             <img
               src={`${import.meta.env.BASE_URL}logo.png`}
               alt=""
-              className="h-5 w-5 rounded-[5px] object-cover"
+              className="h-5 w-5 rounded-[5px] object-cover max-sm:h-4 max-sm:w-4"
             />
-            <span className="text-[15px] font-semibold tracking-[-0.03em]">FlickWave</span>
+            <span className="text-[15px] font-semibold tracking-[-0.03em] max-sm:text-[13.5px]">FlickWave</span>
           </div>
           <span className={['font-mono text-[7.5px] tracking-[0.06em]', dark ? 'text-[#8E8E93]' : 'text-[#6B6B73]'].join(' ')}>
             148 LOCAL
@@ -129,7 +129,7 @@ export function PhoneHomeScreen({
 
         <div
           className={[
-            'mb-3 flex h-8 items-center gap-2 rounded-full border px-3',
+            'mb-3 flex h-8 items-center gap-2 rounded-full border px-3 max-sm:mb-2 max-sm:h-7 max-sm:px-2.5',
             dark
               ? 'border-white/[0.1] bg-[#161619] text-[#8E8E93]'
               : 'border-black/[0.08] bg-[#F6F6F4] text-[#6B6B73]',
@@ -139,12 +139,12 @@ export function PhoneHomeScreen({
           <span className="text-[10px]">Search your music</span>
         </div>
 
-        <div className="mb-3.5 flex items-center gap-1.5">
+        <div className="mb-3.5 flex items-center gap-1.5 max-sm:mb-2.5">
           {['All', 'Favorites', 'Wrapped'].map((label, i) => (
             <span
               key={label}
               className={[
-                'rounded-full border px-2.5 py-1 text-[8.5px] font-medium',
+                'rounded-full border px-2.5 py-1 text-[8.5px] font-medium max-sm:px-2 max-sm:py-0.5 max-sm:text-[8px]',
                 i === 0
                   ? dark
                     ? 'border-white bg-white text-[#0B0B0D]'
@@ -159,51 +159,52 @@ export function PhoneHomeScreen({
           ))}
         </div>
 
-        <div className="mb-2 flex items-center justify-between px-0.5">
+        <div className="mb-2 flex items-center justify-between px-0.5 max-sm:mb-1.5">
           <span className="text-[10px] font-semibold tracking-[-0.01em]">Curated Offline</span>
           <span className="font-mono text-[7px] uppercase tracking-[0.08em] text-[#6B6B73]">
             LOCAL
           </span>
         </div>
-        <div className="mb-3.5 grid grid-cols-2 gap-2">
+        <div className="mb-3.5 grid grid-cols-2 gap-2 max-sm:mb-2 max-sm:gap-1.5">
           <div
             className={[
-              'rounded-[14px] border p-2.5',
+              'rounded-[14px] border p-2.5 max-sm:rounded-[12px] max-sm:p-2',
               dark
                 ? 'border-[#E50914]/25 bg-gradient-to-br from-[#64090E] to-[#120809] text-white'
                 : 'border-black/[0.08] bg-[#0B0B0D] text-white',
             ].join(' ')}
           >
             <div className="font-mono text-[6.5px] opacity-65">PLAYLIST</div>
-            <div className="mt-4 font-serif text-[16px] italic leading-none">Late Night</div>
-            <div className="mt-1 text-[7.5px] opacity-70">24 tracks</div>
+            <div className="mt-4 font-serif text-[16px] italic leading-none max-sm:mt-2.5 max-sm:text-[14px]">Late Night</div>
+            <div className="mt-1 text-[7.5px] opacity-70 max-sm:mt-0.5">24 tracks</div>
           </div>
           <div
             className={[
-              'rounded-[14px] border p-2.5',
+              'rounded-[14px] border p-2.5 max-sm:rounded-[12px] max-sm:p-2',
               dark
                 ? 'border-white/[0.1] bg-[#161619] text-white'
                 : 'border-black/[0.08] bg-[#F6F6F4] text-[#0B0B0D]',
             ].join(' ')}
           >
             <div className="font-mono text-[6.5px] opacity-60">FLAC</div>
-            <div className="mt-4 font-serif text-[16px] italic leading-none">Studio Tape</div>
-            <div className="mt-1 text-[7.5px] opacity-65">18 tracks</div>
+            <div className="mt-4 font-serif text-[16px] italic leading-none max-sm:mt-2.5 max-sm:text-[14px]">Studio Tape</div>
+            <div className="mt-1 text-[7.5px] opacity-65 max-sm:mt-0.5">18 tracks</div>
           </div>
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-1 max-sm:space-y-0.5">
           {HOME_TRACKS.map((track, idx) => (
             <div
               key={track.title}
               className={[
-                'flex items-center gap-2.5 rounded-[12px] px-1.5 py-1',
+                'flex items-center gap-2.5 rounded-[12px] px-1.5 py-1 max-sm:gap-2 max-sm:rounded-[10px] max-sm:py-0.5',
+                idx === 3 ? 'max-sm:hidden' : '',
                 idx === 0 ? (dark ? 'bg-white/[0.05]' : 'bg-[#F6F6F4]') : '',
               ].join(' ')}
             >
               <EditorialCover code={track.code} title={track.title} artist={track.artist} tone={track.tone} />
               <div className="min-w-0 flex-1">
-                <div className={['truncate text-[11px] font-semibold', idx === 0 ? 'text-[#E50914]' : ''].join(' ')}>
+                <div className={['truncate text-[11px] font-semibold max-sm:text-[10.5px]', idx === 0 ? 'text-[#E50914]' : ''].join(' ')}>
                   {track.title}
                 </div>
                 <div className={['truncate text-[8.5px]', dark ? 'text-[#8E8E93]' : 'text-[#6B6B73]'].join(' ')}>
@@ -219,10 +220,10 @@ export function PhoneHomeScreen({
         </div>
       </div>
 
-      <div className="space-y-2 pt-2">
+      <div className="space-y-2 pt-2 max-sm:space-y-1.5 max-sm:pt-1">
         <div
           className={[
-            'relative flex items-center gap-2.5 overflow-hidden rounded-[14px] border p-2',
+            'relative flex items-center gap-2.5 overflow-hidden rounded-[14px] border p-2 max-sm:gap-2 max-sm:rounded-[12px] max-sm:p-1.5',
             dark
               ? 'border-white/[0.1] bg-[#161619]'
               : 'border-black/[0.08] bg-[#F6F6F4]',
@@ -249,17 +250,25 @@ export function PhoneHomeScreen({
   )
 }
 
-export function PhonePlayerScreen({ dark, eqGains }: { dark: boolean; eqGains: number[] }) {
+export function PhonePlayerScreen({
+  dark,
+  eqGains,
+  isActive = true,
+}: {
+  dark: boolean
+  eqGains: number[]
+  isActive?: boolean
+}) {
   const [progress, setProgress] = useState(46)
   const [playing, setPlaying] = useState(true)
 
   useEffect(() => {
-    if (!playing) return
+    if (!playing || !isActive) return
     const timer = window.setInterval(() => {
       setProgress((prev) => (prev >= 96 ? 18 : prev + 0.4))
     }, 340)
     return () => window.clearInterval(timer)
-  }, [playing])
+  }, [playing, isActive])
 
   const sec = Math.floor((progress / 100) * 238)
   const mm = String(Math.floor(sec / 60)).padStart(2, '0')

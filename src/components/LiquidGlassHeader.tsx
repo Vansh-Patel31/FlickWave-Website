@@ -20,7 +20,7 @@ export function LiquidGlassHeader({ version }: LiquidGlassHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-black/[0.08] bg-white/80 backdrop-blur-xl">
+    <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-black/[0.08] bg-white/80 backdrop-blur-xl max-lg:bg-white/[0.97] max-lg:backdrop-blur-none">
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-6 max-sm:gap-2 max-sm:px-4">
         {/* Brand */}
         <a

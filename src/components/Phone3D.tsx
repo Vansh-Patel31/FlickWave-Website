@@ -124,9 +124,9 @@ export function Phone3D({
           <div className="titanium-chassis">
             {/* Machined brushed-titanium thickness stack */}
             <div className="titanium-back" aria-hidden="true" />
-            <div className="titanium-slice" aria-hidden="true" style={{ transform: 'translateZ(-9px)' }} />
+            <div className="titanium-slice titanium-slice-mid" aria-hidden="true" style={{ transform: 'translateZ(-9px)' }} />
             <div className="titanium-slice" aria-hidden="true" style={{ transform: 'translateZ(-6px)' }} />
-            <div className="titanium-slice" aria-hidden="true" style={{ transform: 'translateZ(-3px)' }} />
+            <div className="titanium-slice titanium-slice-mid" aria-hidden="true" style={{ transform: 'translateZ(-3px)' }} />
 
             {/* Side hardware buttons */}
             <span aria-hidden="true" className="titanium-btn titanium-btn-vol-up" />
@@ -192,7 +192,7 @@ export function Phone3D({
                     {realSrcFor('player') ? (
                       <img src={realSrcFor('player')!} alt="FlickWave Player" className="h-full w-full object-cover" />
                     ) : (
-                      <PhonePlayerScreen dark={isDark} eqGains={eqGains} />
+                      <PhonePlayerScreen dark={isDark} eqGains={eqGains} isActive={screen === 'player'} />
                     )}
                   </div>
 

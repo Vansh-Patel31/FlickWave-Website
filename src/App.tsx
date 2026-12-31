@@ -50,7 +50,7 @@ export default function App() {
 
   const heroRef = useRef<HTMLElement>(null)
   const walkthroughRef = useRef<HTMLElement>(null)
-  const lenisRef = useRef<Lenis | null>(null)
+  const manualJumpRef = useRef<{ mode: ScreenMode; until: number } | null>(null)
 
   // Live GitHub release metadata fetch
   useEffect(() => {
@@ -75,14 +75,45 @@ export default function App() {
     return () => controller.abort()
   }, [])
 
-  // Smooth Lenis wheel scrolling + anchor navigation
+  // Smooth Lenis wheel scrolling on desktop only; native momentum + smooth scrollTo on mobile
   useEffect(() => {
+    const scrollToAnchorMobile = (el: HTMLElement, hash: string) => {
+      const actMap: Record<string, ScreenMode> = {
+        '#liquid-glass': 'home',
+        '#audiofx': 'player',
+        '#lyrics': 'lyrics',
+      }
+      const mode = actMap[hash]
+      if (mode) {
+        setActiveScreen(mode)
+        manualJumpRef.current = { mode, until: Date.now() + 950 }
+      }
+      const stageEl = document.querySelector('.mobile-walk-stage') as HTMLElement | null
+      const offset = mode ? 56 + (stageEl?.offsetHeight ?? 294) + 8 : 56
+      const top = Math.max(0, window.scrollY + el.getBoundingClientRect().top - offset)
+      window.scrollTo({ top, behavior: 'smooth' })
+    }
+
+    if (isMobile) {
+      const onMobileAnchor = (e: MouseEvent) => {
+        const link = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null
+        if (!link) return
+        const hash = link.getAttribute('href')
+        if (!hash || hash === '#') return
+        const el = document.querySelector(hash) as HTMLElement | null
+        if (!el) return
+        e.preventDefault()
+        scrollToAnchorMobile(el, hash)
+      }
+      document.addEventListener('click', onMobileAnchor)
+      return () => document.removeEventListener('click', onMobileAnchor)
+    }
+
     const lenis = new Lenis({
       duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     })
-    lenisRef.current = lenis
 
     let rafId = 0
     const raf = (time: number) => {
@@ -99,23 +130,75 @@ export default function App() {
       const el = document.querySelector(hash)
       if (!el) return
       e.preventDefault()
-      const isActAnchor = hash === '#liquid-glass' || hash === '#audiofx' || hash === '#lyrics'
-      let offset = -56
-      if (window.innerWidth < 1024 && isActAnchor) {
-        const stageEl = document.querySelector('.mobile-walk-stage') as HTMLElement | null
-        offset = stageEl ? -(56 + stageEl.offsetHeight + 10) : -360
-      }
-      lenis.scrollTo(el as HTMLElement, { offset })
+      lenis.scrollTo(el as HTMLElement, { offset: -56 })
     }
     document.addEventListener('click', onAnchor)
 
     return () => {
       document.removeEventListener('click', onAnchor)
       cancelAnimationFrame(rafId)
-      lenisRef.current = null
       lenis.destroy()
     }
-  }, [])
+  }, [isMobile])
+
+  // Mobile-only DOM-geometry scroll spy so Act 01/02/03 always sync accurately with zero flicker
+  useEffect(() => {
+    if (!isMobile) return
+
+    let ticking = false
+    const syncActiveAct = () => {
+      ticking = false
+      const lock = manualJumpRef.current
+      if (lock && Date.now() < lock.until) {
+        return
+      }
+      if (lock) {
+        manualJumpRef.current = null
+      }
+
+      const stageEl = document.querySelector('.mobile-walk-stage') as HTMLElement | null
+      const stickyBottom = 56 + (stageEl?.offsetHeight ?? 294)
+      const probeY = stickyBottom + Math.min(140, Math.max(60, (window.innerHeight - stickyBottom) * 0.34))
+
+      const walkEl = walkthroughRef.current
+      const act2 = document.getElementById('audiofx')
+      const act3 = document.getElementById('lyrics')
+
+      let next: ScreenMode = 'home'
+      if (act3 && act3.getBoundingClientRect().top <= probeY) {
+        next = 'lyrics'
+      } else if (walkEl && walkEl.getBoundingClientRect().bottom <= window.innerHeight + 60) {
+        next = 'lyrics'
+      } else if (act2 && act2.getBoundingClientRect().top <= probeY) {
+        next = 'player'
+      } else {
+        next = 'home'
+      }
+
+      setActiveScreen((prev) => (prev === next ? prev : next))
+    }
+
+    const onScroll = () => {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(syncActiveAct)
+    }
+
+    const clearLock = () => {
+      manualJumpRef.current = null
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('touchstart', clearLock, { passive: true })
+    window.addEventListener('wheel', clearLock, { passive: true })
+    syncActiveAct()
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('touchstart', clearLock)
+      window.removeEventListener('wheel', clearLock)
+    }
+  }, [isMobile])
 
   // Hero 3D phone scroll choreography (@ruixen.ui/phone-scroll-hero pattern)
   const { scrollYProgress: heroScroll } = useScroll({
@@ -128,14 +211,14 @@ export default function App() {
   const heroScale = useTransform(smoothHero, [0, 0.75], [0.94, 1.02])
   const heroY = useTransform(smoothHero, [0, 0.85], [0, -28])
 
-  // Mobile-only enhanced hero 3D scroll choreography + glass sheen sweep
-  const mobileHeroRotateX = useTransform(smoothHero, [0, 0.42, 0.9], [22, 0, -11])
-  const mobileHeroRotateY = useTransform(smoothHero, [0, 0.42, 0.9], [-16, 2, 14])
-  const mobileHeroRotateZ = useTransform(smoothHero, [0, 0.42, 0.9], [-2.5, 0, 1.8])
-  const mobileHeroScale = useTransform(smoothHero, [0, 0.42, 0.9], [0.9, 1.0, 0.94])
-  const mobileHeroY = useTransform(smoothHero, [0, 0.9], [8, -24])
-  const mobileHeroSheenX = useTransform(smoothHero, [0, 0.85], ['-58%', '64%'])
-  const mobileHeroSheenOpacity = useTransform(smoothHero, [0, 0.35, 0.85], [0.3, 0.85, 0.38])
+  // Mobile-only direct 1:1 scroll-linked 3D hero choreography (no spring lag)
+  const mobileHeroRotateX = useTransform(heroScroll, [0, 0.42, 0.9], [16, 0, -8])
+  const mobileHeroRotateY = useTransform(heroScroll, [0, 0.42, 0.9], [-12, 0, 10])
+  const mobileHeroRotateZ = useTransform(heroScroll, [0, 0.42, 0.9], [-1.5, 0, 1.2])
+  const mobileHeroScale = useTransform(heroScroll, [0, 0.42, 0.9], [0.92, 1.0, 0.95])
+  const mobileHeroY = useTransform(heroScroll, [0, 0.9], [0, -18])
+  const mobileHeroSheenX = useTransform(heroScroll, [0, 0.85], ['-55%', '60%'])
+  const mobileHeroSheenOpacity = useTransform(heroScroll, [0, 0.35, 0.85], [0.24, 0.68, 0.28])
 
   // Walkthrough 3D sticky phone choreography across Acts 01-03
   const { scrollYProgress: walkScroll } = useScroll({
@@ -147,15 +230,17 @@ export default function App() {
   const walkRotateX = useTransform(smoothWalk, [0, 0.5, 1], [4, -3, 3])
   const walkScale = useTransform(smoothWalk, [0, 0.5, 1], [0.96, 1.01, 0.98])
 
-  // Mobile-only richer sticky 3D walkthrough choreography + scroll sheen
-  const mobileWalkRotateY = useTransform(smoothWalk, [0, 0.25, 0.5, 0.78, 1], [20, -18, 16, -14, 0])
-  const mobileWalkRotateX = useTransform(smoothWalk, [0, 0.33, 0.66, 1], [10, -7, 8, -2])
-  const mobileWalkRotateZ = useTransform(smoothWalk, [0, 0.33, 0.66, 1], [-1.8, 1.6, -1.2, 0])
-  const mobileWalkScale = useTransform(smoothWalk, [0, 0.33, 0.66, 1], [0.95, 1.03, 0.98, 1.01])
-  const mobileWalkSheenX = useTransform(smoothWalk, [0, 1], ['-64%', '68%'])
-  const mobileWalkSheenOpacity = useTransform(smoothWalk, [0, 0.5, 1], [0.36, 0.84, 0.42])
+  // Mobile-only direct 1:1 sticky 3D walkthrough choreography (crisp, zero rubber lag)
+  const mobileWalkRotateY = useTransform(walkScroll, [0, 0.28, 0.52, 0.78, 1], [14, -12, 11, -9, 0])
+  const mobileWalkRotateX = useTransform(walkScroll, [0, 0.33, 0.66, 1], [7, -5, 5, 0])
+  const mobileWalkRotateZ = useTransform(walkScroll, [0, 0.33, 0.66, 1], [-1.2, 1.0, -0.8, 0])
+  const mobileWalkScale = useTransform(walkScroll, [0, 0.5, 1], [0.97, 1.02, 1.0])
+  const mobileWalkSheenX = useTransform(walkScroll, [0, 1], ['-60%', '62%'])
+  const mobileWalkSheenOpacity = useTransform(walkScroll, [0, 0.5, 1], [0.26, 0.66, 0.3])
 
   useMotionValueEvent(walkScroll, 'change', (latest) => {
+    // Mobile uses exact DOM-geometry scroll spy above to avoid sticking on Act 02
+    if (window.innerWidth < 1024) return
     if (latest < 0.32) {
       setActiveScreen('home')
     } else if (latest < 0.68) {
@@ -179,19 +264,21 @@ export default function App() {
 
   const handleMobileActJump = (mode: ScreenMode) => {
     setActiveScreen(mode)
+    manualJumpRef.current = { mode, until: Date.now() + 950 }
     const target = document.querySelector(MOBILE_ACTS[mode].target) as HTMLElement | null
     if (!target) return
     const stageEl = document.querySelector('.mobile-walk-stage') as HTMLElement | null
-    const offset = stageEl ? -(56 + stageEl.offsetHeight + 10) : -360
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset })
-    } else {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }
+    const offset = 56 + (stageEl?.offsetHeight ?? 294) + 8
+    const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - offset)
+    window.scrollTo({ top, behavior: 'smooth' })
   }
 
   const cycleMobileScreen = () => {
-    setActiveScreen((prev) => SCREEN_ORDER[(SCREEN_ORDER.indexOf(prev) + 1) % SCREEN_ORDER.length])
+    setActiveScreen((prev) => {
+      const next = SCREEN_ORDER[(SCREEN_ORDER.indexOf(prev) + 1) % SCREEN_ORDER.length]
+      manualJumpRef.current = { mode: next, until: Date.now() + 900 }
+      return next
+    })
   }
 
   const activeMobileMeta = MOBILE_ACTS[activeScreen]
@@ -430,7 +517,7 @@ export default function App() {
                   >
                     <motion.div
                       className="h-full origin-left bg-[#E50914]"
-                      style={{ scaleX: smoothWalk }}
+                      style={{ scaleX: walkScroll }}
                     />
                   </div>
                 </div>
@@ -491,18 +578,17 @@ export default function App() {
               )}
 
               {/* Right Interactive Acts */}
-              <div className="pb-16 lg:col-span-7 lg:py-8 max-lg:pb-12 mobile-card-perspective">
+              <div className="pb-16 lg:col-span-7 lg:py-8 max-lg:pb-12">
                 {/* Act 01 — Optical Liquid Glass */}
                 <motion.div
                   id="liquid-glass"
-                  initial={isMobile ? { opacity: 0, y: 24, rotateX: 9 } : { opacity: 0, y: 20 }}
-                  whileInView={isMobile ? { opacity: 1, y: 0, rotateX: 0 } : { opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  initial={isMobile ? { opacity: 0, y: 16 } : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: isMobile ? 0.4 : 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className={[
                     'flex min-h-[58vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[76vh]',
-                    'max-lg:min-h-[54vh] max-lg:scroll-mt-[342px] max-lg:py-10 max-sm:min-h-[50vh] max-sm:scroll-mt-[335px] max-sm:py-8',
-                    isMobile ? 'mobile-scroll-card' : '',
+                    'max-lg:min-h-[54vh] max-lg:scroll-mt-[392px] max-lg:py-10 max-sm:min-h-[50vh] max-sm:scroll-mt-[362px] max-sm:py-8',
                   ].join(' ')}
                 >
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] max-sm:text-[10px]">
@@ -540,14 +626,13 @@ export default function App() {
                 {/* Act 02 — Media3 AudioFX & Smart Filter */}
                 <motion.div
                   id="audiofx"
-                  initial={isMobile ? { opacity: 0, y: 24, rotateX: 9 } : { opacity: 0, y: 20 }}
-                  whileInView={isMobile ? { opacity: 1, y: 0, rotateX: 0 } : { opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  initial={isMobile ? { opacity: 0, y: 16 } : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: isMobile ? 0.4 : 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className={[
                     'flex min-h-[64vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[82vh]',
                     'max-lg:min-h-[60vh] max-lg:scroll-mt-[392px] max-lg:py-10 max-sm:min-h-[56vh] max-sm:scroll-mt-[362px] max-sm:py-8',
-                    isMobile ? 'mobile-scroll-card' : '',
                   ].join(' ')}
                 >
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] max-sm:text-[10px]">
@@ -580,14 +665,13 @@ export default function App() {
                 {/* Act 03 — Keyless Synced Lyrics & Theme Switch */}
                 <motion.div
                   id="lyrics"
-                  initial={isMobile ? { opacity: 0, y: 24, rotateX: 9 } : { opacity: 0, y: 20 }}
-                  whileInView={isMobile ? { opacity: 1, y: 0, rotateX: 0 } : { opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  initial={isMobile ? { opacity: 0, y: 16 } : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: isMobile ? 0.4 : 0.6, ease: [0.22, 1, 0.36, 1] }}
                   className={[
                     'flex min-h-[56vh] scroll-mt-20 flex-col justify-center py-16 lg:min-h-[72vh]',
-                    'max-lg:min-h-[50vh] max-lg:scroll-mt-[342px] max-lg:py-10 max-sm:min-h-[44vh] max-sm:scroll-mt-[335px] max-sm:py-8',
-                    isMobile ? 'mobile-scroll-card' : '',
+                    'max-lg:min-h-[56vh] max-lg:scroll-mt-[392px] max-lg:py-10 max-sm:min-h-[56vh] max-sm:scroll-mt-[362px] max-sm:py-8',
                   ].join(' ')}
                 >
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] max-sm:text-[10px]">
