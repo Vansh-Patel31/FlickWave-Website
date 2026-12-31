@@ -1,28 +1,29 @@
 ﻿@import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-obsidian: #09090b;
-  --color-surface: #111114;
-  --color-ink: #f5f5f7;
-  --color-muted: #8e8e93;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-gallery: #ffffff;
+  --color-porcelain: #f6f6f4;
+  --color-ink: #0b0b0d;
+  --color-muted: #6b6b73;
   --color-crimson: #e50914;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-obsidian: #09090b;
-  --bg-surface: #111114;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --text-primary: #f5f5f7;
-  --text-secondary: #8e8e93;
-  --brand-crimson: #e50914;
+  color-scheme: light;
+  --bg-gallery: #ffffff;
+  --bg-porcelain: #f6f6f4;
+  --ink: #0b0b0d;
+  --muted: #6b6b73;
+  --hairline: rgba(11, 11, 13, 0.09);
+  --crimson: #e50914;
 }
 
 html {
-  background-color: var(--bg-obsidian);
-  color: var(--text-primary);
+  background-color: var(--bg-gallery);
+  color: var(--ink);
   font-family: var(--font-sans);
   overflow-x: clip;
 }
@@ -31,221 +32,209 @@ body {
   margin: 0;
   min-width: 320px;
   overflow-x: clip;
-  background-color: var(--bg-obsidian);
-  color: var(--text-primary);
+  background-color: var(--bg-gallery);
+  color: var(--ink);
 }
 
-/* Subtle architectural film grain overlay */
-.film-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 180px 180px;
+/* Brushed Natural-Titanium 3D Flagship Smartphone */
+.titanium-stage {
+  perspective: 1600px;
+  perspective-origin: 50% 48%;
 }
 
-/* 3D Titanium Smartphone Hardware Styles */
-.phone-stage {
-  perspective: 1400px;
-  perspective-origin: 50% 50%;
-}
-
-.phone-rig {
+.titanium-rig {
   position: relative;
   transform-style: preserve-3d;
   will-change: transform;
 }
 
-.phone-parallax {
+.titanium-chassis {
   position: relative;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-.phone-chassis {
-  position: relative;
-  width: 304px;
-  height: 628px;
-  border-radius: 48px;
+  width: 306px;
+  height: 632px;
+  border-radius: 50px;
   padding: 9px;
   transform-style: preserve-3d;
   background: linear-gradient(
     145deg,
-    #34343d 0%,
-    #1c1c22 18%,
-    #141418 52%,
-    #26262e 84%,
-    #18181e 100%
+    #f0f0ed 0%,
+    #cfcfca 18%,
+    #e5e5e1 44%,
+    #b7b7b1 72%,
+    #e2e2de 100%
   );
   box-shadow:
-    /* Specular top chamfer */
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
-    /* Bottom subtle edge */
-    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
-    /* Side inner bevel */
-    inset 1px 0 1px rgba(255, 255, 255, 0.14),
-    inset -1px 0 1px rgba(0, 0, 0, 0.65),
-    /* Multi-layered studio ambient shadows */
-    0 30px 60px -15px rgba(0, 0, 0, 0.85),
-    0 60px 120px -24px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(255, 255, 255, 0.07);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 1.5px rgba(11, 11, 13, 0.18),
+    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.7),
+    inset -1.5px 0 1.5px rgba(11, 11, 13, 0.16),
+    0 0 0 1px rgba(11, 11, 13, 0.14),
+    0 18px 42px -12px rgba(11, 11, 13, 0.14),
+    0 46px 96px -22px rgba(11, 11, 13, 0.22);
 }
 
-/* Subtle rear depth plate for real 3D thickness while rotating */
-.phone-back-plate {
+.titanium-back {
   position: absolute;
   inset: 0;
-  border-radius: 48px;
-  background: linear-gradient(160deg, #16161b 0%, #0d0d10 100%);
+  border-radius: 50px;
+  background: linear-gradient(155deg, #c9c9c4 0%, #9f9f99 100%);
   transform: translateZ(-12px);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 0 0 1px rgba(11, 11, 13, 0.12),
+    0 24px 60px rgba(11, 11, 13, 0.18);
   pointer-events: none;
 }
 
-.phone-mid-slice {
+.titanium-slice {
   position: absolute;
   inset: 0;
-  border-radius: 48px;
-  background: #17171c;
+  border-radius: 50px;
+  background: #cacac5;
+  border: 1px solid rgba(11, 11, 13, 0.08);
   pointer-events: none;
-  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* Machined side buttons */
-.phone-btn {
+.titanium-btn {
   position: absolute;
   width: 3px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #3a3a44 0%, #1d1d24 50%, #2f2f38 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  pointer-events: none;
+  background: linear-gradient(180deg, #f2f2ef 0%, #a9a9a3 55%, #d6d6d2 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 0 0 0.5px rgba(11, 11, 13, 0.22);
   transform: translateZ(-4px);
+  pointer-events: none;
 }
 
-.phone-bezel {
+.titanium-bezel {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 40px;
-  padding: 5px;
-  background: #040405;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  border-radius: 41px;
+  padding: 6px;
+  background: #0d0d0f;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.3);
   transform: translateZ(2px);
 }
 
-.phone-screen {
+.titanium-screen {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 35px;
+  border-radius: 36px;
   overflow: hidden;
-  background: #0a0a0c;
+  background: #f6f6f4;
   isolation: isolate;
 }
 
-/* Dynamic diagonal glass light sheen */
-.phone-sheen {
+.titanium-sheen {
   position: absolute;
-  inset: -40%;
+  inset: -45%;
   pointer-events: none;
   z-index: 40;
   background: linear-gradient(
     118deg,
-    transparent 34%,
-    rgba(255, 255, 255, 0.025) 42%,
-    rgba(255, 255, 255, 0.11) 48%,
-    rgba(255, 255, 255, 0.02) 54%,
+    transparent 36%,
+    rgba(255, 255, 255, 0.06) 44%,
+    rgba(255, 255, 255, 0.24) 49%,
+    rgba(255, 255, 255, 0.04) 55%,
     transparent 62%
   );
   transform: translateX(var(--sheen-x, 0%));
-  opacity: var(--sheen-opacity, 0.72);
+  opacity: var(--sheen-opacity, 0.55);
   will-change: transform, opacity;
-  mix-blend-mode: screen;
+  mix-blend-mode: overlay;
 }
 
-/* Subtle crimson rim light behind phone chassis */
-.phone-rim-glow {
-  position: absolute;
-  inset: 10% -18%;
-  z-index: -1;
+.meniscus-pill {
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(11, 11, 13, 0.06),
+    0 4px 14px -4px rgba(11, 11, 13, 0.14),
+    0 0 0 1px rgba(11, 11, 13, 0.06);
+}
+
+.meniscus-pill-dark {
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+    0 6px 18px -6px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.braun-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: rgba(11, 11, 13, 0.14);
   border-radius: 999px;
-  background: radial-gradient(
-    ellipse 55% 48% at 50% 45%,
-    rgba(229, 9, 20, 0.16) 0%,
-    rgba(229, 9, 20, 0.05) 38%,
-    transparent 72%
-  );
-  filter: blur(44px);
-  pointer-events: none;
-  transform: translateZ(-28px);
+  outline: none;
+  cursor: pointer;
 }
 
-/* Animated playback bar sheen for Now Playing micro-UI */
-@keyframes eqPulse {
-  0%, 100% {
-    transform: scaleY(0.45);
-  }
-  50% {
-    transform: scaleY(1);
-  }
+.braun-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #0b0b0d;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(11, 11, 13, 0.25), 0 0 0 1px rgba(11, 11, 13, 0.14);
+  transition: transform 0.15s ease;
 }
 
-.eq-bar {
+.braun-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.braun-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #0b0b0d;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(11, 11, 13, 0.25), 0 0 0 1px rgba(11, 11, 13, 0.14);
+  transition: transform 0.15s ease;
+}
+
+@keyframes eqBreath {
+  0%, 100% { transform: scaleY(0.76); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-live-bar {
   transform-origin: bottom center;
-  animation: eqPulse 1.4s ease-in-out infinite;
+  animation: eqBreath 1.35s ease-in-out infinite;
 }
 
 @media (max-width: 640px) {
-  .phone-chassis {
+  .titanium-chassis {
     width: 274px;
     height: 566px;
     border-radius: 44px;
     padding: 8px;
   }
-
-  .phone-back-plate,
-  .phone-mid-slice {
+  .titanium-back,
+  .titanium-slice {
     border-radius: 44px;
   }
-
-  .phone-bezel {
+  .titanium-bezel {
     border-radius: 37px;
   }
-
-  .phone-screen {
+  .titanium-screen {
     border-radius: 32px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eq-bar {
-    animation: none;
-  }
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-  }
+  .eq-live-bar { animation: none; }
 }
 
-/* Crisp custom scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #09090b;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.24);
-}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #ffffff; }
+::-webkit-scrollbar-thumb { background: rgba(11, 11, 13, 0.16); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(11, 11, 13, 0.28); }

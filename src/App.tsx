@@ -1,47 +1,47 @@
 ﻿import { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 'framer-motion'
 import Lenis from 'lenis'
 import { ArrowUpRight, Download, Moon, Sun } from 'lucide-react'
-import { Phone3D, type Phone3DHandle, type PhoneTheme, type ScreenMode } from './components/Phone3D'
-import { LiquidGlassBar } from './components/LiquidGlassBar'
+import { LiquidGlassHeader } from './components/LiquidGlassHeader'
+import { MeniscusTabBar } from './components/MeniscusTabBar'
+import { AudioControls } from './components/AudioControls'
+import { Phone3D, type PhoneTheme, type ScreenMode } from './components/Phone3D'
 import {
   APK_URL,
   ARCH_SPECS,
-  EQ_SUMMARY,
+  EQ_PRESETS,
   FALLBACK_SIZE,
   FALLBACK_VERSION,
+  GITHUB_PROFILE_URL,
   GITHUB_URL,
+  INSTAGRAM_URL,
   RELEASES_URL,
-  VERIFIED_V263_SHA256,
+  X_URL,
+  type EqPresetName,
 } from './data/content'
-
-gsap.registerPlugin(ScrollTrigger)
 
 interface ReleaseInfo {
   version: string
   size: string
-  sha256: string | null
 }
 
 export default function App() {
   const [release, setRelease] = useState<ReleaseInfo>({
     version: FALLBACK_VERSION,
     size: FALLBACK_SIZE,
-    sha256: VERIFIED_V263_SHA256,
   })
-  const [activeScreen, setActiveScreen] = useState<ScreenMode>('home')
-  const [phoneTheme, setPhoneTheme] = useState<PhoneTheme>('dark')
   const [activeTab, setActiveTab] = useState(0)
+  const [eqGains, setEqGains] = useState<number[]>(EQ_PRESETS.Studio)
+  const [eqPreset, setEqPreset] = useState<EqPresetName | 'Custom'>('Studio')
+  const [smartFilter, setSmartFilter] = useState(true)
+  const [activeScreen, setActiveScreen] = useState<ScreenMode>('home')
+  const [phoneTheme, setPhoneTheme] = useState<PhoneTheme>('light')
+  const [logoError, setLogoError] = useState(false)
 
-  const heroSectionRef = useRef<HTMLElement>(null)
-  const heroPhoneRef = useRef<Phone3DHandle>(null)
+  const heroRef = useRef<HTMLElement>(null)
   const walkthroughRef = useRef<HTMLElement>(null)
-  const stickyPhoneRef = useRef<Phone3DHandle>(null)
-  const chapter1Ref = useRef<HTMLDivElement>(null)
-  const chapter2Ref = useRef<HTMLDivElement>(null)
-  const chapter3Ref = useRef<HTMLDivElement>(null)
 
+  // Live GitHub release metadata fetch
   useEffect(() => {
     const controller = new AbortController()
     fetch('https://api.github.com/repos/Vansh-Patel31/FlickWave/releases/latest', {
@@ -58,21 +58,13 @@ export default function App() {
           typeof apkAsset?.size === 'number'
             ? `${(apkAsset.size / 1048576).toFixed(2)} MB`
             : FALLBACK_SIZE
-        const digest =
-          typeof apkAsset?.digest === 'string'
-            ? apkAsset.digest.replace(/^sha256:/i, '').toLowerCase()
-            : normalizedTag === FALLBACK_VERSION
-              ? VERIFIED_V263_SHA256
-              : null
-        setRelease({ version: normalizedTag, size, sha256: digest })
+        setRelease({ version: normalizedTag, size })
       })
-      .catch(() => {
-        // Keep verified fallback metadata silently
-      })
-
+      .catch(() => {})
     return () => controller.abort()
   }, [])
 
+  // Smooth Lenis wheel scrolling + anchor navigation
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.05,
@@ -80,400 +72,315 @@ export default function App() {
       smoothWheel: true,
     })
 
-    lenis.on('scroll', ScrollTrigger.update)
-    const updateLenis = (time: number) => lenis.raf(time * 1000)
-    gsap.ticker.add(updateLenis)
-    gsap.ticker.lagSmoothing(0)
+    let rafId = 0
+    const raf = (time: number) => {
+      lenis.raf(time)
+      rafId = requestAnimationFrame(raf)
+    }
+    rafId = requestAnimationFrame(raf)
 
-    const ctx = gsap.context(() => {
-      if (heroPhoneRef.current?.rig && heroSectionRef.current) {
-        gsap.set(heroPhoneRef.current.rig, {
-          rotateX: 18,
-          rotateY: -12,
-          rotateZ: 1.5,
-          y: 0,
-          scale: 0.96,
-        })
-
-        gsap.to(heroPhoneRef.current.rig, {
-          rotateX: 0,
-          rotateY: 0,
-          rotateZ: 0,
-          y: -24,
-          scale: 1.03,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: 'top top',
-            end: 'bottom 25%',
-            scrub: 1,
-            onUpdate: (self) => {
-              heroPhoneRef.current?.setSheen(-26 + self.progress * 52, 0.55 + self.progress * 0.25)
-            },
-          },
-        })
-      }
-
-      const stickyRig = stickyPhoneRef.current?.rig
-      if (stickyRig && walkthroughRef.current) {
-        gsap.set(stickyRig, { rotateX: 4, rotateY: 14, rotateZ: -1, scale: 0.96 })
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: walkthroughRef.current,
-            start: 'top 60%',
-            end: 'bottom 75%',
-            scrub: 1,
-            onUpdate: (self) => {
-              stickyPhoneRef.current?.setSheen(-30 + self.progress * 60, 0.72)
-            },
-          },
-        })
-
-        tl.to(stickyRig, {
-          rotateX: 2,
-          rotateY: 12,
-          rotateZ: -0.5,
-          scale: 1,
-          duration: 1,
-          ease: 'power1.inOut',
-        })
-          .to(stickyRig, {
-            rotateX: -4,
-            rotateY: -16,
-            rotateZ: 1.5,
-            scale: 1.03,
-            duration: 1.2,
-            ease: 'power1.inOut',
-          })
-          .to(stickyRig, {
-            rotateX: 5,
-            rotateY: 10,
-            rotateZ: -0.8,
-            scale: 1,
-            duration: 1.2,
-            ease: 'power1.inOut',
-          })
-      }
-
-      if (chapter1Ref.current) {
-        ScrollTrigger.create({
-          trigger: chapter1Ref.current,
-          start: 'top 55%',
-          end: 'bottom 45%',
-          onEnter: () => setActiveScreen('home'),
-          onEnterBack: () => setActiveScreen('home'),
-        })
-      }
-      if (chapter2Ref.current) {
-        ScrollTrigger.create({
-          trigger: chapter2Ref.current,
-          start: 'top 55%',
-          end: 'bottom 45%',
-          onEnter: () => setActiveScreen('player'),
-          onEnterBack: () => setActiveScreen('player'),
-        })
-      }
-      if (chapter3Ref.current) {
-        ScrollTrigger.create({
-          trigger: chapter3Ref.current,
-          start: 'top 55%',
-          end: 'bottom 30%',
-          onEnter: () => setActiveScreen('lyrics'),
-          onEnterBack: () => setActiveScreen('lyrics'),
-        })
-      }
-
-      gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { y: 20, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.75,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 84%', once: true },
-          },
-        )
-      })
-    })
-
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null
-      if (!target) return
-      const hash = target.getAttribute('href')
+    const onAnchor = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null
+      if (!link) return
+      const hash = link.getAttribute('href')
       if (!hash || hash === '#') return
       const el = document.querySelector(hash)
       if (!el) return
       e.preventDefault()
       lenis.scrollTo(el as HTMLElement, { offset: -56 })
     }
-    document.addEventListener('click', handleAnchorClick)
-    ScrollTrigger.refresh()
+    document.addEventListener('click', onAnchor)
 
     return () => {
-      document.removeEventListener('click', handleAnchorClick)
-      ctx.revert()
-      gsap.ticker.remove(updateLenis)
+      document.removeEventListener('click', onAnchor)
+      cancelAnimationFrame(rafId)
       lenis.destroy()
     }
   }, [])
 
+  // Hero 3D phone scroll choreography (@ruixen.ui/phone-scroll-hero pattern)
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  })
+  const smoothHero = useSpring(heroScroll, { stiffness: 120, damping: 24, mass: 0.3 })
+  const heroRotateX = useTransform(smoothHero, [0, 0.75], [16, 0])
+  const heroRotateY = useTransform(smoothHero, [0, 0.75], [-10, 0])
+  const heroScale = useTransform(smoothHero, [0, 0.75], [0.94, 1.02])
+  const heroY = useTransform(smoothHero, [0, 0.85], [0, -28])
+
+  // Walkthrough 3D sticky phone choreography across Acts 01-03
+  const { scrollYProgress: walkScroll } = useScroll({
+    target: walkthroughRef,
+    offset: ['start center', 'end center'],
+  })
+  const smoothWalk = useSpring(walkScroll, { stiffness: 110, damping: 26, mass: 0.35 })
+  const walkRotateY = useTransform(smoothWalk, [0, 0.35, 0.65, 1], [10, -12, 10, 4])
+  const walkRotateX = useTransform(smoothWalk, [0, 0.5, 1], [4, -3, 3])
+  const walkScale = useTransform(smoothWalk, [0, 0.5, 1], [0.96, 1.01, 0.98])
+
+  useMotionValueEvent(walkScroll, 'change', (latest) => {
+    if (latest < 0.32) {
+      setActiveScreen('home')
+    } else if (latest < 0.68) {
+      setActiveScreen('player')
+    } else {
+      setActiveScreen('lyrics')
+    }
+  })
+
+  const handleBandChange = (index: number, value: number) => {
+    setEqGains((prev) => prev.map((g, i) => (i === index ? value : g)))
+    setEqPreset('Custom')
+    setActiveScreen('player')
+  }
+
+  const handlePresetChange = (name: EqPresetName) => {
+    setEqGains(EQ_PRESETS[name])
+    setEqPreset(name)
+    setActiveScreen('player')
+  }
+
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-[#09090B] text-[#F5F5F7]">
-      <div className="film-grain" aria-hidden="true" />
+    <div id="top" className="min-h-screen w-full overflow-x-clip bg-[#FFFFFF] text-[#0B0B0D]">
+      <LiquidGlassHeader version={release.version} />
 
-      {/* Header */}
-      <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-white/[0.06] bg-[#09090B]/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-6">
-          <a href="#top" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-            <img
-              src={`${import.meta.env.BASE_URL}logo.png`}
-              alt="FlickWave"
-              className="h-6 w-6 rounded-md object-cover"
-            />
-            <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">
-              FlickWave
-            </span>
-            <span className="font-mono text-[11px] font-normal text-[#8E8E93]">
-              {release.version}
-            </span>
-          </a>
-
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-7 text-[13.5px] font-medium text-[#8E8E93] md:flex"
-          >
-            <a href="#interface" className="transition-colors hover:text-[#F5F5F7]">
-              Interface
-            </a>
-            <a href="#audio" className="transition-colors hover:text-[#F5F5F7]">
-              Audio
-            </a>
-            <a href="#lyrics" className="transition-colors hover:text-[#F5F5F7]">
-              Lyrics
-            </a>
-            <a href="#specs" className="transition-colors hover:text-[#F5F5F7]">
-              Specs
-            </a>
-          </nav>
-
-          <a
-            href={APK_URL}
-            className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#F5F5F7] px-4 py-1.5 text-sm font-medium text-[#09090B] transition-colors hover:bg-white"
-          >
-            Download APK
-          </a>
-        </div>
-      </header>
-
-      <main id="top">
-        {/* Section 1: Hero */}
-        <section ref={heroSectionRef} className="relative overflow-x-clip px-6 pb-24 pt-32">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[960px] -translate-x-1/2 rounded-full opacity-40 blur-[110px]"
-            style={{
-              background:
-                'radial-gradient(ellipse at center, rgba(255,255,255,0.06) 0%, rgba(229,9,20,0.04) 40%, transparent 72%)',
-            }}
-          />
-
-          <div className="relative z-10 mx-auto max-w-6xl">
+      <main>
+        {/* SECTION 1: 3D PHONE SCROLL HERO (@ruixen.ui/phone-scroll-hero) */}
+        <section ref={heroRef} className="relative bg-[#FFFFFF] px-6 pb-20 pt-28 sm:pb-24 sm:pt-32">
+          <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-3xl text-center">
-              <h1 className="m-0 text-[clamp(2.5rem,5.4vw,4.5rem)] font-bold leading-[1.05] tracking-[-0.035em] text-[#F5F5F7]">
-                Offline music, built right.
-              </h1>
-              <p className="mx-auto mt-5 max-w-xl text-[17px] leading-[1.6] text-[#8E8E93]">
-                An open-source Android music player with an optical Liquid Glass interface,
-                keyless synced lyrics, and zero ads or tracking.
+              <p className="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                ANDROID 8.0+ <span className="px-1.5 text-[#E50914]">/</span> OFFLINE-FIRST{' '}
+                <span className="px-1.5 text-[#E50914]">/</span> GNU GPL-3.0
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
+              <h1 className="mt-5 text-[clamp(3rem,6.6vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.04em] text-[#0B0B0D]">
+                Offline sound,
+                <br />
+                <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
+                  sculpted in glass.
+                </span>
+              </h1>
+
+              <p className="mx-auto mt-6 max-w-xl text-[17px] leading-[1.6] text-[#6B6B73]">
+                An open-source Android music player with optical Liquid Glass, Media3 audio
+                control, and keyless synced lyrics. Zero ads. Zero tracking.
+              </p>
+
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={APK_URL}
-                  className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#F5F5F7] px-5 text-[14px] font-semibold text-[#09090B] transition-colors hover:bg-white"
+                  className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#0B0B0D] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#1E1E22]"
                 >
-                  <Download size={15} strokeWidth={2.2} />
+                  <Download size={15} />
                   Download FlickWave.apk
+                  <span className="font-mono text-[11px] text-white/60">{release.size}</span>
                 </a>
+
                 <a
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.12] bg-[#111114]/60 px-5 text-[14px] font-medium text-[#F5F5F7] transition-colors hover:border-white/[0.24] hover:bg-[#111114]"
+                  className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.12] bg-white px-5 text-[14px] font-medium text-[#0B0B0D] transition-colors hover:bg-[#F6F6F4]"
                 >
-                  GitHub
+                  View Source
                   <ArrowUpRight size={15} />
                 </a>
               </div>
-              <p className="mt-3.5 font-mono text-[11px] text-[#8E8E93]">
-                {release.version} · {release.size} · Android 8.0+ · Signed APK
-              </p>
             </div>
 
+            {/* 3D Natural-Titanium Phone Stage */}
             <div className="mt-14 flex items-center justify-center sm:mt-16">
               <Phone3D
-                ref={heroPhoneRef}
                 screen="home"
+                theme={phoneTheme}
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
-                enableParallax
-                showRimGlow
+                eqGains={eqGains}
+                tabGroupId="hero-phone-tabs"
+                motionStyle={{
+                  rotateX: heroRotateX,
+                  rotateY: heroRotateY,
+                  scale: heroScale,
+                  y: heroY,
+                }}
               />
             </div>
           </div>
         </section>
 
-        {/* Section 2: Pinned 3D Scroll Walkthrough */}
+        {/* SECTION 2: INTERACTIVE FEATURE WALKTHROUGH */}
         <section
           ref={walkthroughRef}
-          id="interface"
-          className="relative scroll-mt-20 border-t border-white/[0.08]"
+          className="relative border-t border-black/[0.09] bg-[#FFFFFF]"
         >
           <div className="mx-auto max-w-6xl px-6">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-              <div className="relative flex items-center justify-center pt-16 lg:sticky lg:top-24 lg:col-span-6 lg:h-[78vh] lg:pt-0">
+              {/* Left Sticky 3D Phone */}
+              <div className="flex items-center justify-center pt-16 lg:sticky lg:top-20 lg:col-span-5 lg:h-[82vh] lg:pt-0">
                 <div className="flex flex-col items-center">
                   <Phone3D
-                    ref={stickyPhoneRef}
                     screen={activeScreen}
                     theme={phoneTheme}
                     activeTab={activeTab}
-                    onTabChange={setActiveTab}
-                    enableParallax
-                    showRimGlow
+                    onTabChange={(i) => {
+                      setActiveTab(i)
+                      setActiveScreen('home')
+                    }}
+                    eqGains={eqGains}
+                    tabGroupId="walkthrough-phone-tabs"
+                    motionStyle={{
+                      rotateX: walkRotateX,
+                      rotateY: walkRotateY,
+                      scale: walkScale,
+                    }}
                   />
-                  <div className="mt-6 flex items-center gap-2 font-mono text-[11px] text-[#8E8E93]">
-                    {(['home', 'player', 'lyrics'] as const).map((mode, idx) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setActiveScreen(mode)}
-                        className={[
-                          'rounded-full border px-2.5 py-1 transition-colors',
-                          activeScreen === mode
-                            ? 'border-white/[0.2] bg-white/[0.06] text-[#F5F5F7]'
-                            : 'border-transparent text-[#8E8E93] hover:text-[#F5F5F7]',
-                        ].join(' ')}
-                      >
-                        {`0${idx + 1}`}
-                      </button>
-                    ))}
+
+                  <div className="mt-6 flex items-center gap-2 font-mono text-[11px]">
+                    {(
+                      [
+                        ['home', '01'],
+                        ['player', '02'],
+                        ['lyrics', '03'],
+                      ] as const
+                    ).map(([mode, num]) => {
+                      const active = activeScreen === mode
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setActiveScreen(mode)}
+                          className={[
+                            'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 transition-colors',
+                            active
+                              ? 'border-black/[0.14] bg-[#F6F6F4] text-[#0B0B0D]'
+                              : 'border-transparent text-[#6B6B73] hover:text-[#0B0B0D]',
+                          ].join(' ')}
+                        >
+                          {active && (
+                            <span
+                              className="h-[5px] w-[5px] rounded-full bg-[#E50914]"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {num}
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
 
-              <div className="pb-16 lg:col-span-6 lg:pb-0">
-                <div
-                  ref={chapter1Ref}
-                  data-reveal
-                  className="flex min-h-[55vh] scroll-mt-20 flex-col justify-center border-b border-white/[0.08] py-16 lg:min-h-[75vh] lg:border-b-0"
+              {/* Right Interactive Acts */}
+              <div className="pb-16 lg:col-span-7 lg:py-8">
+                {/* Act 01 — Optical Liquid Glass */}
+                <motion.div
+                  id="liquid-glass"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.6 }}
+                  className="flex min-h-[58vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[76vh]"
                 >
-                  <div className="font-mono text-[11px] tracking-[0.12em] text-[#8E8E93]">
-                    01 / INTERFACE
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                    01 <span className="px-1 text-[#E50914]">/</span> Optical Liquid Glass
                   </div>
-                  <h2 className="mt-4 text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.032em] text-[#F5F5F7]">
-                    Optical Liquid Glass
+                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                    Meniscus refraction,{' '}
+                    <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
+                      built for touch.
+                    </span>
                   </h2>
-                  <p className="mt-4 max-w-md text-[16px] leading-[1.6] text-[#8E8E93]">
-                    Custom optical refraction across the floating five-tab navigation bar and
-                    dialogs. Tap any tab below to watch the glass capsule morph on the phone.
+                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
+                    A custom five-tab bottom bar modeled on curved liquid glass — crisp lit rim,
+                    translucent backdrop blur, and a spring-physics capsule that glides between
+                    destinations. Click any tab below to test it live.
                   </p>
-                  <div className="mt-8 max-w-md">
-                    <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] text-[#8E8E93]">
-                      <span>INTERACTIVE NAVIGATION</span>
-                      <span>CLICK A TAB</span>
+
+                  <div className="mt-8 rounded-2xl border border-black/[0.09] bg-[#F6F6F4] p-6">
+                    <div className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#6B6B73]">
+                      <span>Interactive 5-Tab Bar</span>
+                      <span>Synced with phone</span>
                     </div>
-                    <LiquidGlassBar
+                    <MeniscusTabBar
                       activeIndex={activeTab}
                       onChange={(idx) => {
                         setActiveTab(idx)
                         setActiveScreen('home')
                       }}
+                      layoutGroupId="showcase-meniscus-tabs"
+                      dark={false}
                     />
                   </div>
-                </div>
+                </motion.div>
 
-                <div
-                  ref={chapter2Ref}
-                  id="audio"
-                  data-reveal
-                  className="flex min-h-[55vh] scroll-mt-20 flex-col justify-center border-b border-white/[0.08] py-16 lg:min-h-[75vh] lg:border-b-0"
+                {/* Act 02 — Media3 AudioFX & Smart Filter */}
+                <motion.div
+                  id="audiofx"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.6 }}
+                  className="flex min-h-[64vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[82vh]"
                 >
-                  <div className="font-mono text-[11px] tracking-[0.12em] text-[#8E8E93]">
-                    02 / AUDIO
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                    02 <span className="px-1 text-[#E50914]">/</span> Media3 AudioFX &amp; Smart Filter
                   </div>
-                  <h2 className="mt-4 text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.032em] text-[#F5F5F7]">
-                    Media3 Offline Engine
+                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                    Precision playback,{' '}
+                    <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
+                      clutter removed.
+                    </span>
                   </h2>
-                  <p className="mt-4 max-w-md text-[16px] leading-[1.6] text-[#8E8E93]">
-                    Powered by Media3 1.10.2 with a 5-band AudioFX equalizer, sleep timer, and
-                    smart filtering that excludes call recordings, voice notes, and clips under 30s.
+                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
+                    Native Media3 1.10.2 playback paired with a tactile 5-band equalizer and
+                    automatic filtering that keeps call recordings, voice notes, and short clips out
+                    of your music library.
                   </p>
-                  <div className="mt-8 max-w-md border-t border-white/[0.08] pt-5">
-                    <div className="mb-3 flex items-center justify-between font-mono text-[11px] text-[#8E8E93]">
-                      <span>5-BAND AUDIOFX EQ</span>
-                      <span className="text-[#E50914]">HARDWARE DSP</span>
-                    </div>
-                    <div className="space-y-3">
-                      {EQ_SUMMARY.map((band) => (
-                        <div key={band.freq} className="grid grid-cols-[62px_1fr_54px] items-center gap-3">
-                          <span className="font-mono text-[11px] text-[#8E8E93]">{band.freq}</span>
-                          <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/[0.08]">
-                            <div
-                              className="h-full rounded-full bg-[#F5F5F7]/80"
-                              style={{ width: `${band.pct}%` }}
-                            />
-                          </div>
-                          <span className="text-right font-mono text-[11px] tabular-nums text-[#F5F5F7]">
-                            {band.gain}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
 
-                <div
-                  ref={chapter3Ref}
+                  <div className="mt-8">
+                    <AudioControls
+                      gains={eqGains}
+                      preset={eqPreset}
+                      onBandChange={handleBandChange}
+                      onPresetChange={handlePresetChange}
+                      smartFilter={smartFilter}
+                      onToggleFilter={() => setSmartFilter((v) => !v)}
+                    />
+                  </div>
+                </motion.div>
+
+                {/* Act 03 — Keyless Synced Lyrics & Theme Switch */}
+                <motion.div
                   id="lyrics"
-                  data-reveal
-                  className="flex min-h-[55vh] scroll-mt-20 flex-col justify-center py-16 lg:min-h-[75vh]"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.6 }}
+                  className="flex min-h-[56vh] scroll-mt-20 flex-col justify-center py-16 lg:min-h-[72vh]"
                 >
-                  <div className="font-mono text-[11px] tracking-[0.12em] text-[#8E8E93]">
-                    03 / LYRICS
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                    03 <span className="px-1 text-[#E50914]">/</span> Keyless Synced Lyrics &amp; Themes
                   </div>
-                  <h2 className="mt-4 text-[clamp(2rem,3.4vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.032em] text-[#F5F5F7]">
-                    Keyless Synced Lyrics &amp; Themes
+                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                    Words in time,{' '}
+                    <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
+                      cached offline.
+                    </span>
                   </h2>
-                  <p className="mt-4 max-w-md text-[16px] leading-[1.6] text-[#8E8E93]">
-                    Automatic LRCLIB synced lyrics with local <span className="font-mono text-[13px] text-[#F5F5F7]">.lrc</span> support and
-                    Room offline caching. Switch the phone preview between Dark and Light modes.
+                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
+                    Fetches time-synced lyrics via LRCLIB without any API key, supports local{' '}
+                    <span className="font-mono text-[13px] text-[#0B0B0D]">.lrc</span> files, and
+                    stores everything in Room for offline replay. Switch the phone preview below.
                   </p>
-                  <div className="mt-8 flex flex-col items-start gap-4">
+
+                  <div className="mt-8 flex flex-wrap items-center gap-4">
                     <div
                       role="group"
-                      aria-label="Preview phone theme"
-                      className="inline-flex rounded-full border border-white/[0.1] bg-[#111114] p-1"
+                      aria-label="Phone preview theme"
+                      className="inline-flex rounded-full border border-black/[0.1] bg-[#F6F6F4] p-1"
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPhoneTheme('dark')
-                          setActiveScreen('lyrics')
-                        }}
-                        className={[
-                          'inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors',
-                          phoneTheme === 'dark'
-                            ? 'bg-[#F5F5F7] text-[#09090B]'
-                            : 'text-[#8E8E93] hover:text-[#F5F5F7]',
-                        ].join(' ')}
-                      >
-                        <Moon size={14} />
-                        Dark
-                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -483,55 +390,71 @@ export default function App() {
                         className={[
                           'inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors',
                           phoneTheme === 'light'
-                            ? 'bg-[#F5F5F7] text-[#09090B]'
-                            : 'text-[#8E8E93] hover:text-[#F5F5F7]',
+                            ? 'bg-white text-[#0B0B0D] shadow-sm ring-1 ring-black/[0.08]'
+                            : 'text-[#6B6B73] hover:text-[#0B0B0D]',
                         ].join(' ')}
                       >
                         <Sun size={14} />
-                        Light
+                        Crisp Light
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPhoneTheme('dark')
+                          setActiveScreen('lyrics')
+                        }}
+                        className={[
+                          'inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors',
+                          phoneTheme === 'dark'
+                            ? 'bg-[#0B0B0D] text-white'
+                            : 'text-[#6B6B73] hover:text-[#0B0B0D]',
+                        ].join(' ')}
+                      >
+                        <Moon size={14} />
+                        Obsidian Dark
                       </button>
                     </div>
-                    <div className="font-mono text-[11px] text-[#8E8E93]">
-                      LRCLIB · LOCAL .LRC · ROOM CACHE · NO API KEY
-                    </div>
+
+                    <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                      LRCLIB · .LRC · Room Cache
+                    </span>
                   </div>
-                </div>
+                </motion.div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Section 3: Architectural Specification Grid */}
-        <section className="scroll-mt-20 border-t border-white/[0.08] py-24">
+        {/* SECTION 3: ARCHITECTURAL 6-CELL SPEC MATRIX */}
+        <section className="scroll-mt-20 border-t border-black/[0.09] bg-[#F6F6F4] py-24">
           <div className="mx-auto max-w-6xl px-6">
-            <div data-reveal className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
-                <div className="font-mono text-[11px] tracking-[0.12em] text-[#8E8E93]">
-                  ARCHITECTURE
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                  System Specifications
                 </div>
-                <h2 className="mt-3 text-[clamp(1.9rem,3vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#F5F5F7]">
-                  Engineered for local playback.
+                <h2 className="mt-3 text-[clamp(2rem,3.2vw,2.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                  Built natively on Android.
                 </h2>
               </div>
-              <p className="max-w-sm text-[14.5px] leading-[1.6] text-[#8E8E93]">
-                Every subsystem is built natively on Android without web wrappers or background bloat.
+              <p className="max-w-sm text-[15px] leading-[1.6] text-[#6B6B73]">
+                Modular Kotlin architecture with zero web wrappers and zero background telemetry.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 border-l border-t border-white/[0.08] md:grid-cols-3">
+            <div className="grid grid-cols-1 border-l border-t border-black/[0.1] bg-white md:grid-cols-3">
               {ARCH_SPECS.map((spec) => (
                 <div
                   key={spec.index}
-                  data-reveal
-                  className="border-b border-r border-white/[0.08] p-8 transition-colors hover:bg-[#111114]/60"
+                  className="border-b border-r border-black/[0.1] p-8 transition-colors hover:bg-[#F6F6F4]/55"
                 >
-                  <div className="font-mono text-[11px] tracking-[0.1em] text-[#8E8E93]">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#6B6B73]">
                     {spec.index} / {spec.label}
                   </div>
-                  <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.02em] text-[#F5F5F7]">
+                  <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.02em] text-[#0B0B0D]">
                     {spec.title}
                   </h3>
-                  <p className="mt-2.5 text-[14.5px] leading-[1.6] text-[#8E8E93]">
+                  <p className="mt-2.5 text-[14.5px] leading-[1.6] text-[#6B6B73]">
                     {spec.description}
                   </p>
                 </div>
@@ -540,71 +463,90 @@ export default function App() {
           </div>
         </section>
 
-        {/* Section 4: Release Specs & Download Footer */}
-        <footer id="specs" className="scroll-mt-20 border-t border-white/[0.08] bg-[#09090B] py-24">
+        {/* SECTION 4: VERIFIED RELEASE SPECS & GIANT WORDMARK FOOTER */}
+        <footer
+          id="specs"
+          className="scroll-mt-20 overflow-hidden border-t border-black/[0.09] bg-[#FFFFFF] pt-24"
+        >
           <div className="mx-auto max-w-6xl px-6">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
+              {/* Left hairline spec table */}
               <div className="lg:col-span-7">
-                <div className="font-mono text-[11px] tracking-[0.12em] text-[#8E8E93]">
-                  RELEASE SPECIFICATIONS
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                  Release Verification
                 </div>
-                <h2 className="mt-3 text-[clamp(1.9rem,3vw,2.5rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#F5F5F7]">
-                  Verified build details.
-                </h2>
 
-                <dl className="mt-10 border-t border-white/[0.08]">
-                  <div className="grid grid-cols-1 gap-1 border-b border-white/[0.08] py-4 sm:grid-cols-[160px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E93]">Version</dt>
-                    <dd className="font-mono text-[12px] text-[#F5F5F7]">{release.version}</dd>
+                <dl className="mt-9 border-t border-black/[0.1]">
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                      Version
+                    </dt>
+                    <dd className="font-mono text-[12px] text-[#0B0B0D]">{release.version}</dd>
                   </div>
-                  <div className="grid grid-cols-1 gap-1 border-b border-white/[0.08] py-4 sm:grid-cols-[160px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E93]">Package</dt>
-                    <dd className="font-mono text-[12px] text-[#F5F5F7]">FlickWave.apk ({release.size})</dd>
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                      Package
+                    </dt>
+                    <dd className="font-mono text-[12px] text-[#0B0B0D]">
+                      FlickWave.apk · {release.size}
+                    </dd>
                   </div>
-                  <div className="grid grid-cols-1 gap-1 border-b border-white/[0.08] py-4 sm:grid-cols-[160px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E93]">Requirements</dt>
-                    <dd className="font-mono text-[12px] text-[#F5F5F7]">Android 8.0+ (API 26+)</dd>
-                  </div>
-                  <div className="grid grid-cols-1 gap-1 border-b border-white/[0.08] py-4 sm:grid-cols-[160px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E93]">Signing</dt>
-                    <dd className="font-mono text-[12px] text-[#F5F5F7]">APK Signature Scheme v2 · Signed Release</dd>
-                  </div>
-                  {release.sha256 && (
-                    <div className="grid grid-cols-1 gap-1 border-b border-white/[0.08] py-4 sm:grid-cols-[160px_1fr] sm:items-start sm:gap-4">
-                      <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E93]">SHA-256</dt>
-                      <dd className="break-all font-mono text-[11px] leading-[1.6] text-[#F5F5F7]">
-                        {release.sha256}
-                      </dd>
-                    </div>
-                  )}
-                  <div className="grid grid-cols-1 gap-1 border-b border-white/[0.08] py-4 sm:grid-cols-[160px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E93]">License</dt>
-                    <dd className="font-mono text-[12px] text-[#F5F5F7]">GNU GPL v3.0</dd>
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                      Platform
+                    </dt>
+                    <dd className="font-mono text-[12px] text-[#0B0B0D]">
+                      Android 8.0+ (API 26+)
+                    </dd>
                   </div>
                 </dl>
               </div>
 
-              <div className="lg:col-span-5 lg:pt-16">
-                <div className="rounded-2xl border border-white/[0.08] bg-[#111114] p-8">
-                  <h3 className="text-[22px] font-semibold tracking-[-0.025em] text-[#F5F5F7]">
-                    Get FlickWave for Android
-                  </h3>
-                  <p className="mt-2.5 text-[15px] leading-[1.6] text-[#8E8E93]">
-                    Direct signed APK from GitHub Releases. Free forever.
+              {/* Right porcelain download panel */}
+              <div className="lg:col-span-5 lg:pt-14">
+                <div className="rounded-2xl border border-black/10 bg-[#F6F6F4] p-8">
+                  <div className="mb-5 flex items-center gap-2.5">
+                    {!logoError ? (
+                      <img
+                        src={`${import.meta.env.BASE_URL}logo.png`}
+                        alt="FlickWave"
+                        onError={() => setLogoError(true)}
+                        className="h-8 w-8 rounded-lg object-cover ring-1 ring-black/[0.06]"
+                      />
+                    ) : (
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E50914] text-xs font-bold text-white">
+                        F
+                      </span>
+                    )}
+                    <div>
+                      <div className="text-[15px] font-semibold tracking-[-0.02em] text-[#0B0B0D]">
+                        FlickWave for Android
+                      </div>
+                      <div className="font-mono text-[11px] text-[#6B6B73]">
+                        {release.version} · Free forever
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-[15px] leading-[1.6] text-[#6B6B73]">
+                    Install the signed release straight from GitHub Releases. Open source with no
+                    accounts or ads.
                   </p>
+
                   <a
                     href={APK_URL}
-                    className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#F5F5F7] px-5 text-[14px] font-semibold text-[#09090B] transition-colors hover:bg-white"
+                    className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0B0B0D] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#1E1E22]"
                   >
-                    <Download size={15} strokeWidth={2.2} />
+                    <Download size={15} />
                     Download FlickWave.apk
                   </a>
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-5 text-[13px] font-medium text-[#8E8E93]">
+
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-5 text-[13px] font-medium text-[#6B6B73]">
                     <a
                       href={RELEASES_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition-colors hover:text-[#F5F5F7]"
+                      className="inline-flex items-center gap-1 transition-colors hover:text-[#0B0B0D]"
                     >
                       Release Notes
                       <ArrowUpRight size={14} />
@@ -613,7 +555,7 @@ export default function App() {
                       href={GITHUB_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition-colors hover:text-[#F5F5F7]"
+                      className="inline-flex items-center gap-1 transition-colors hover:text-[#0B0B0D]"
                     >
                       Source Code
                       <ArrowUpRight size={14} />
@@ -623,38 +565,58 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-16 flex flex-col items-start justify-between gap-4 border-t border-white/[0.08] pt-8 text-[13px] text-[#8E8E93] sm:flex-row sm:items-center">
-              <a href="#top" className="inline-flex items-center gap-2.5 font-semibold text-[#F5F5F7]">
-                <img
-                  src={`${import.meta.env.BASE_URL}logo.png`}
-                  alt="FlickWave"
-                  className="h-5 w-5 rounded-[5px] object-cover"
-                />
-                <span>FlickWave</span>
-              </a>
+            {/* Attribution bar */}
+            <div className="mt-20 flex flex-col items-start justify-between gap-3 border-t border-black/[0.09] pt-8 text-[13px] text-[#6B6B73] sm:flex-row sm:items-center">
               <span>
-                Built by Vansh Patel (
+                Built by{' '}
                 <a
-                  href="https://github.com/Vansh-Patel31"
+                  href={GITHUB_PROFILE_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#F5F5F7] transition-colors hover:underline"
+                  className="font-medium text-[#0B0B0D] hover:underline"
                 >
-                  @Vansh-Patel31
+                  Vansh Patel (@Vansh-Patel31)
                 </a>
-                )
               </span>
-              <span>
-                GNU GPL-3.0 · Glass UI inspired by{' '}
+              <div className="flex flex-wrap items-center gap-5">
                 <a
-                  href="https://github.com/Vansh-Patel31/BitChord"
+                  href={GITHUB_PROFILE_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#F5F5F7] transition-colors hover:underline"
+                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] transition-colors hover:text-[#E50914]"
                 >
-                  BitChord
+                  GitHub
+                  <ArrowUpRight size={13} />
                 </a>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] transition-colors hover:text-[#E50914]"
+                >
+                  Instagram
+                  <ArrowUpRight size={13} />
+                </a>
+                <a
+                  href={X_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] transition-colors hover:text-[#E50914]"
+                >
+                  X (Twitter)
+                  <ArrowUpRight size={13} />
+                </a>
+              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.06em]">
+                GNU GPL-3.0
               </span>
+            </div>
+          </div>
+
+          {/* Giant Architectural Wordmark Footer (@kedhareswer/kiln-wordmark-footer) */}
+          <div className="mt-10 select-none overflow-hidden px-3 pb-2 text-center" aria-hidden="true">
+            <div className="text-[clamp(4.2rem,17.2vw,16.5rem)] font-bold leading-[0.82] tracking-[-0.055em] text-[#0B0B0D]">
+              FLICKWAVE
             </div>
           </div>
         </footer>
