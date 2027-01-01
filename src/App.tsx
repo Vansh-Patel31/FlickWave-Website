@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from 
 import Lenis from 'lenis'
 import { ArrowUpRight, Download, Moon, Sun } from 'lucide-react'
 import { LiquidGlassHeader } from './components/LiquidGlassHeader'
+import { FlickWaveIcon } from './components/FlickWaveIcon'
 import { MeniscusTabBar } from './components/MeniscusTabBar'
 import { AudioControls } from './components/AudioControls'
 import { Phone3D, type PhoneTheme, type ScreenMode } from './components/Phone3D'
@@ -36,7 +37,6 @@ export default function App() {
   const [smartFilter, setSmartFilter] = useState(true)
   const [activeScreen, setActiveScreen] = useState<ScreenMode>('home')
   const [phoneTheme, setPhoneTheme] = useState<PhoneTheme>('light')
-  const [logoError, setLogoError] = useState(false)
 
   const heroRef = useRef<HTMLElement>(null)
   const walkthroughRef = useRef<HTMLElement>(null)
@@ -151,21 +151,20 @@ export default function App() {
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-3xl text-center">
               <p className="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
-                ANDROID 8.0+ <span className="px-1.5 text-[#E50914]">/</span> OFFLINE-FIRST{' '}
-                <span className="px-1.5 text-[#E50914]">/</span> GNU GPL-3.0
+                ANDROID 8.0+ <span className="px-1.5 text-[#E50914]">/</span> 100% OFFLINE{' '}
+                <span className="px-1.5 text-[#E50914]">/</span> FREE FOREVER
               </p>
 
               <h1 className="mt-5 text-[clamp(3rem,6.6vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.04em] text-[#0B0B0D]">
-                Offline sound,
+                Offline music,
                 <br />
                 <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
-                  sculpted in glass.
+                  made effortless.
                 </span>
               </h1>
 
               <p className="mx-auto mt-6 max-w-xl text-[17px] leading-[1.6] text-[#6B6B73]">
-                An open-source Android music player with optical Liquid Glass, Media3 audio
-                control, and keyless synced lyrics. Zero ads. Zero tracking.
+                A clean, ad-free music player for your downloaded songs—with live synced lyrics, a built-in equalizer, and zero sign-ups.
               </p>
 
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
@@ -184,7 +183,7 @@ export default function App() {
                   rel="noreferrer"
                   className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.12] bg-white px-5 text-[14px] font-medium text-[#0B0B0D] transition-colors hover:bg-[#F6F6F4]"
                 >
-                  View Source
+                  Open Source on GitHub
                   <ArrowUpRight size={15} />
                 </a>
               </div>
@@ -274,7 +273,7 @@ export default function App() {
 
               {/* Right Interactive Acts */}
               <div className="pb-16 lg:col-span-7 lg:py-8">
-                {/* Act 01 — Optical Liquid Glass */}
+                {/* Act 01 — LIQUID GLASS DESIGN */}
                 <motion.div
                   id="liquid-glass"
                   initial={{ opacity: 0, y: 20 }}
@@ -284,23 +283,21 @@ export default function App() {
                   className="flex min-h-[58vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[76vh]"
                 >
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
-                    01 <span className="px-1 text-[#E50914]">/</span> Optical Liquid Glass
+                    01 <span className="px-1 text-[#E50914]">/</span> LIQUID GLASS DESIGN
                   </div>
                   <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
-                    Meniscus refraction,{' '}
+                    Smooth glass,{' '}
                     <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
-                      built for touch.
+                      built for your thumb.
                     </span>
                   </h2>
                   <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
-                    A custom five-tab bottom bar modeled on curved liquid glass — crisp lit rim,
-                    translucent backdrop blur, and a spring-physics capsule that glides between
-                    destinations. Click any tab below to test it live.
+                    Navigate your library with a floating translucent bar that glides effortlessly as you tap—crafted to feel fast, fluid, and uncluttered.
                   </p>
 
                   <div className="mt-8 rounded-2xl border border-black/[0.09] bg-[#F6F6F4] p-6">
                     <div className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#6B6B73]">
-                      <span>Interactive 5-Tab Bar</span>
+                      <span>Try tapping the navigation bar</span>
                       <span>Synced with phone</span>
                     </div>
                     <MeniscusTabBar
@@ -325,18 +322,16 @@ export default function App() {
                   className="flex min-h-[64vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[82vh]"
                 >
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
-                    02 <span className="px-1 text-[#E50914]">/</span> Media3 AudioFX &amp; Smart Filter
+                    02 <span className="px-1 text-[#E50914]">/</span> SOUND &amp; SMART CLEANUP
                   </div>
                   <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
-                    Precision playback,{' '}
+                    Rich sound,{' '}
                     <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
-                      clutter removed.
+                      junk audio gone.
                     </span>
                   </h2>
                   <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
-                    Native Media3 1.10.2 playback paired with a tactile 5-band equalizer and
-                    automatic filtering that keeps call recordings, voice notes, and short clips out
-                    of your music library.
+                    Tune your music with a built-in 5-band equalizer and sleep timer. FlickWave automatically hides call recordings, WhatsApp voice notes, and short notification clips so only real songs play.
                   </p>
 
                   <div className="mt-8">
@@ -361,18 +356,16 @@ export default function App() {
                   className="flex min-h-[56vh] scroll-mt-20 flex-col justify-center py-16 lg:min-h-[72vh]"
                 >
                   <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
-                    03 <span className="px-1 text-[#E50914]">/</span> Keyless Synced Lyrics &amp; Themes
+                    03 <span className="px-1 text-[#E50914]">/</span> SYNCED LYRICS &amp; THEMES
                   </div>
                   <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
-                    Words in time,{' '}
+                    Sing along,{' '}
                     <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
-                      cached offline.
+                      even offline.
                     </span>
                   </h2>
                   <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
-                    Fetches time-synced lyrics via LRCLIB without any API key, supports local{' '}
-                    <span className="font-mono text-[13px] text-[#0B0B0D]">.lrc</span> files, and
-                    stores everything in Room for offline replay. Switch the phone preview below.
+                    Follow live, time-synced lyrics for your songs—automatically saved on your device so they work on flights and commutes. Switch cleanly between Crisp Light and true Obsidian Dark.
                   </p>
 
                   <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -416,7 +409,7 @@ export default function App() {
                     </div>
 
                     <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
-                      LRCLIB · .LRC · Room Cache
+                      Saved offline · Works on flights
                     </span>
                   </div>
                 </motion.div>
@@ -431,14 +424,14 @@ export default function App() {
             <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
-                  System Specifications
+                  EVERYTHING INCLUDED
                 </div>
                 <h2 className="mt-3 text-[clamp(2rem,3.2vw,2.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
-                  Built natively on Android.
+                  Simple on the surface.
                 </h2>
               </div>
               <p className="max-w-sm text-[15px] leading-[1.6] text-[#6B6B73]">
-                Modular Kotlin architecture with zero web wrappers and zero background telemetry.
+                Thoughtful everywhere—made for people who just want to press play.
               </p>
             </div>
 
@@ -473,19 +466,16 @@ export default function App() {
               {/* Left hairline spec table */}
               <div className="lg:col-span-7">
                 <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
-                  Release Verification
+                  FREE DOWNLOAD
                 </div>
 
                 <dl className="mt-9 border-t border-black/[0.1]">
-                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
-                      Version
-                    </dt>
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">`n                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">`n                      Latest Version`n                    </dt>
                     <dd className="font-mono text-[12px] text-[#0B0B0D]">{release.version}</dd>
                   </div>
                   <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
                     <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
-                      Package
+                      Download Size
                     </dt>
                     <dd className="font-mono text-[12px] text-[#0B0B0D]">
                       FlickWave.apk · {release.size}
@@ -493,10 +483,10 @@ export default function App() {
                   </div>
                   <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
                     <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
-                      Platform
+                      Compatibility
                     </dt>
                     <dd className="font-mono text-[12px] text-[#0B0B0D]">
-                      Android 8.0+ (API 26+)
+                      Android 8.0 and newer
                     </dd>
                   </div>
                 </dl>
@@ -506,30 +496,19 @@ export default function App() {
               <div className="lg:col-span-5 lg:pt-14">
                 <div className="rounded-2xl border border-black/10 bg-[#F6F6F4] p-8">
                   <div className="mb-5 flex items-center gap-2.5">
-                    {!logoError ? (
-                      <img
-                        src={`${import.meta.env.BASE_URL}logo.png`}
-                        alt="FlickWave"
-                        onError={() => setLogoError(true)}
-                        className="h-8 w-8 rounded-lg object-cover ring-1 ring-black/[0.06]"
-                      />
-                    ) : (
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E50914] text-xs font-bold text-white">
-                        F
-                      </span>
-                    )}
+                    <FlickWaveIcon className="h-8 w-8 rounded-[9px]" />
                     <div>
                       <div className="text-[15px] font-semibold tracking-[-0.02em] text-[#0B0B0D]">
                         FlickWave for Android
                       </div>
                       <div className="font-mono text-[11px] text-[#6B6B73]">
-                        {release.version} · Free forever
+                        {release.version} · Ad-free & Offline
                       </div>
                     </div>
                   </div>
 
                   <p className="text-[15px] leading-[1.6] text-[#6B6B73]">
-                    Install the signed release straight from GitHub Releases. Open source with no
+                    Download the free Android app straight from GitHub. Open source with no
                     accounts or ads.
                   </p>
 
@@ -548,7 +527,7 @@ export default function App() {
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 transition-colors hover:text-[#0B0B0D]"
                     >
-                      Release Notes
+                      What's New
                       <ArrowUpRight size={14} />
                     </a>
                     <a
@@ -608,8 +587,7 @@ export default function App() {
                 </a>
               </div>
               <span className="font-mono text-[11px] uppercase tracking-[0.06em]">
-                GNU GPL-3.0
-              </span>
+                Open Source (GPL-3.0)</span>
             </div>
           </div>
 

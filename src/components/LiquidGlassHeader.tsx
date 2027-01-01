@@ -2,12 +2,13 @@
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { APK_URL, GITHUB_URL } from '../data/content'
+import { FlickWaveIcon } from './FlickWaveIcon'
 
 const NAV_ITEMS = [
-  { label: 'Liquid Glass', href: '#liquid-glass' },
-  { label: 'AudioFX', href: '#audiofx' },
+  { label: 'Design', href: '#liquid-glass' },
+  { label: 'Sound', href: '#audiofx' },
   { label: 'Lyrics', href: '#lyrics' },
-  { label: 'Specs', href: '#specs' },
+  { label: 'Features', href: '#specs' },
 ] as const
 
 interface LiquidGlassHeaderProps {
@@ -16,25 +17,13 @@ interface LiquidGlassHeaderProps {
 
 export function LiquidGlassHeader({ version }: LiquidGlassHeaderProps) {
   const [hovered, setHovered] = useState<string | null>(null)
-  const [logoError, setLogoError] = useState(false)
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 h-14 border-b border-black/[0.08] bg-white/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-6">
+      <div className="mx-auto grid h-full max-w-6xl grid-cols-[auto_auto] items-center justify-between gap-4 px-6 md:grid-cols-[1fr_auto_1fr]">
         {/* Brand */}
         <a href="#top" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
-          {!logoError ? (
-            <img
-              src={`${import.meta.env.BASE_URL}logo.png`}
-              alt="FlickWave"
-              onError={() => setLogoError(true)}
-              className="h-6 w-6 rounded-[7px] object-cover ring-1 ring-black/[0.06]"
-            />
-          ) : (
-            <span className="flex h-6 w-6 items-center justify-center rounded-[7px] bg-[#E50914] text-[10px] font-bold text-white">
-              F
-            </span>
-          )}
+          <FlickWaveIcon className="h-6 w-6 rounded-[7px]" />
           <span className="text-[15px] font-semibold tracking-[-0.025em] text-[#0B0B0D]">
             FlickWave
           </span>
@@ -74,7 +63,7 @@ export function LiquidGlassHeader({ version }: LiquidGlassHeaderProps) {
         </nav>
 
         {/* Right CTAs */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center justify-self-end gap-3">
           <a
             href={GITHUB_URL}
             target="_blank"
@@ -89,7 +78,7 @@ export function LiquidGlassHeader({ version }: LiquidGlassHeaderProps) {
             className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#0B0B0D] px-4 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#1E1E22]"
           >
             <span className="h-[5px] w-[5px] rounded-full bg-[#E50914]" aria-hidden="true" />
-            Download APK
+            Download App
           </a>
         </div>
       </div>

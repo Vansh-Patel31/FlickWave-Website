@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 import { MeniscusTabBar } from './MeniscusTabBar'
+import { FlickWaveIcon } from './FlickWaveIcon'
 import { EQ_BANDS } from '../data/content'
 
 function EditorialCover({
@@ -108,18 +109,14 @@ export function PhoneHomeScreen({
   return (
     <div
       className={[
-        'relative flex h-full flex-col justify-between px-4 pb-3 pt-1 transition-colors duration-500',
+        'relative flex h-full flex-col justify-between px-3.5 pb-5 pt-1 transition-colors duration-500',
         dark ? 'bg-[#0B0B0D] text-[#F5F5F7]' : 'bg-[#FFFFFF] text-[#0B0B0D]',
       ].join(' ')}
     >
       <div>
         <div className="mb-3 flex items-center justify-between px-0.5 pt-1">
           <div className="flex items-center gap-1.5">
-            <img
-              src={`${import.meta.env.BASE_URL}logo.png`}
-              alt=""
-              className="h-5 w-5 rounded-[5px] object-cover"
-            />
+            <FlickWaveIcon className="h-5 w-5 rounded-[5px]" />
             <span className="text-[15px] font-semibold tracking-[-0.03em]">FlickWave</span>
           </div>
           <span className={['font-mono text-[7.5px] tracking-[0.06em]', dark ? 'text-[#8E8E93]' : 'text-[#6B6B73]'].join(' ')}>
@@ -129,7 +126,7 @@ export function PhoneHomeScreen({
 
         <div
           className={[
-            'mb-3 flex h-8 items-center gap-2 rounded-full border px-3',
+            'mb-2.5 flex h-7 items-center gap-2 rounded-full border px-3',
             dark
               ? 'border-white/[0.1] bg-[#161619] text-[#8E8E93]'
               : 'border-black/[0.08] bg-[#F6F6F4] text-[#6B6B73]',
@@ -139,7 +136,7 @@ export function PhoneHomeScreen({
           <span className="text-[10px]">Search your music</span>
         </div>
 
-        <div className="mb-3.5 flex items-center gap-1.5">
+        <div className="mb-2.5 flex items-center gap-1.5">
           {['All', 'Favorites', 'Wrapped'].map((label, i) => (
             <span
               key={label}
@@ -165,7 +162,7 @@ export function PhoneHomeScreen({
             LOCAL
           </span>
         </div>
-        <div className="mb-3.5 grid grid-cols-2 gap-2">
+        <div className="mb-2.5 grid grid-cols-2 gap-2">
           <div
             className={[
               'rounded-[14px] border p-2.5',
@@ -192,7 +189,7 @@ export function PhoneHomeScreen({
           </div>
         </div>
 
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           {HOME_TRACKS.map((track, idx) => (
             <div
               key={track.title}
@@ -219,7 +216,7 @@ export function PhoneHomeScreen({
         </div>
       </div>
 
-      <div className="space-y-2 pt-2">
+      <div className="space-y-2 pt-1.5 px-1">
         <div
           className={[
             'relative flex items-center gap-2.5 overflow-hidden rounded-[14px] border p-2',
@@ -336,7 +333,7 @@ export function PhonePlayerScreen({ dark, eqGains }: { dark: boolean; eqGains: n
         >
           <div className="mb-2 flex items-center justify-between font-mono text-[6.5px] uppercase tracking-[0.1em] text-[#6B6B73]">
             <span>Live 5-Band EQ</span>
-            <span className="text-[#E50914]">MEDIA3 DSP</span>
+            <span className="text-[#E50914]">5-Band Equalizer</span>
           </div>
           <div className="grid h-10 grid-cols-5 items-end gap-2">
             {EQ_BANDS.map((band, i) => {
@@ -396,7 +393,7 @@ export function PhoneLyricsScreen({ dark }: { dark: boolean }) {
             dark ? 'border-white/[0.1] bg-[#161619] text-[#A1A1AA]' : 'border-black/[0.08] bg-[#F6F6F4] text-[#6B6B73]',
           ].join(' ')}
         >
-          LRCLIB · CACHED
+          SYNCED · SAVED OFFLINE
         </span>
       </div>
 
@@ -427,7 +424,7 @@ export function PhoneLyricsScreen({ dark }: { dark: boolean }) {
         <div className="flex items-center justify-between font-mono text-[7px] text-[#6B6B73]">
           <span>02:24</span>
           <span className="uppercase tracking-[0.08em]">
-            {dark ? 'Obsidian Dark' : 'Crisp Light'} · Room
+            {dark ? 'Obsidian Dark' : 'Crisp Light'} · Offline
           </span>
           <span>04:12</span>
         </div>

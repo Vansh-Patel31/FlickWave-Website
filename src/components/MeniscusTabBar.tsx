@@ -30,7 +30,7 @@ export function MeniscusTabBar({
       aria-label="FlickWave navigation tabs"
       className={[
         'relative grid grid-cols-5 items-center rounded-full border backdrop-blur-xl select-none',
-        compact ? 'h-[46px] p-[3px]' : 'h-[62px] p-1.5',
+        compact ? 'h-[42px] p-[3px]' : 'h-[62px] p-1.5',
         dark
           ? 'border-white/[0.12] bg-[#141418]/80 shadow-[0_12px_28px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.16)]'
           : 'border-black/[0.08] bg-white/80 shadow-[0_14px_32px_-12px_rgba(11,11,13,0.14),inset_0_1px_0_rgba(255,255,255,0.95)]',
@@ -71,14 +71,14 @@ export function MeniscusTabBar({
               />
             )}
             <Icon
-              size={compact ? 13 : 16}
+              size={compact ? 12 : 16}
               strokeWidth={isActive ? 2.1 : 1.7}
               className={['relative z-10', isActive ? 'text-[#E50914]' : ''].join(' ')}
             />
             <span
               className={[
                 'relative z-10 font-medium leading-none tracking-[-0.01em]',
-                compact ? 'text-[7.5px]' : 'text-[11px]',
+                compact ? 'text-[6.8px]' : 'text-[11px]',
               ].join(' ')}
             >
               {tab.label}

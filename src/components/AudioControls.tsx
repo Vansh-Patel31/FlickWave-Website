@@ -101,19 +101,19 @@ export function AudioControls({
         </div>
       </div>
 
-      {/* Smart Audio Filter Demo */}
+      {/* Auto-Hide Non-Music Audio Demo */}
       <div className="rounded-2xl border border-black/[0.09] bg-[#F6F6F4] p-6">
         <div className="flex items-center justify-between gap-4 border-b border-black/[0.08] pb-4">
           <div className="flex items-center gap-2.5">
             <Filter size={14} className="text-[#0B0B0D]" />
             <div>
               <div className="text-[14px] font-semibold tracking-[-0.015em] text-[#0B0B0D]">
-                Smart Audio Filter
+                Auto-Hide Non-Music Audio
               </div>
               <div className="font-mono text-[10.5px] text-[#6B6B73]">
                 {smartFilter
-                  ? `Hiding ${hiddenCount} non-music files automatically`
-                  : 'Showing all scanned storage audio'}
+                  ? `Hiding ${hiddenCount} call recordings & voice notes`
+                  : 'Showing all audio files on your phone'}
               </div>
             </div>
           </div>

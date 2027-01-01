@@ -18,45 +18,45 @@ export interface ArchSpec {
 export const ARCH_SPECS: ArchSpec[] = [
   {
     index: '01',
-    label: 'OFFLINE-FIRST',
-    title: 'MediaStore & Room cache',
+    label: '100% OFFLINE',
+    title: 'Plays anywhere',
     description:
-      'Instant local library indexing backed by Room 2.8.5 caching. Everything opens and plays without an internet connection.',
+      'Your entire downloaded music library, playlists, and favorites work with zero internet and zero buffering.',
   },
   {
     index: '02',
-    label: 'SMART FILTERING',
+    label: 'SMART CLEANUP',
     title: 'Music only, automatically',
     description:
-      'Excludes call recordings, WhatsApp and Telegram voice notes, and short clips (<30s / <100KB) from your queue.',
+      'Automatically skips call recordings, WhatsApp voice notes, and audio clips under 30 seconds.',
   },
   {
     index: '03',
     label: 'FLICKWAVE WRAPPED',
-    title: 'On-device recap card',
+    title: 'Your listening recap',
     description:
-      'Renders a crisp 1080×1920 offline listening summary PNG directly on your phone, ready to save or share.',
+      'Generate a crisp, shareable Wrapped card of your top tracks and listening time—created right on your phone.',
   },
   {
     index: '04',
-    label: 'GLANCE WIDGET',
-    title: 'Native home-screen control',
+    label: 'HOME SCREEN WIDGET',
+    title: 'Control without opening',
     description:
-      'Built with Jetpack Glance for clean playback controls and dynamic album artwork right on the Android launcher.',
+      'Play, pause, skip tracks, and see live album art directly from your Android home screen.',
   },
   {
     index: '05',
-    label: 'ZERO TELEMETRY',
-    title: 'Nothing tracked or uploaded',
+    label: 'PRIVATE BY DESIGN',
+    title: 'No ads. No accounts.',
     description:
-      'No accounts, no advertisements, no analytics SDKs, and no paid API keys required anywhere in the app.',
+      'Zero sign-up screens, zero pop-up ads, and nothing ever tracked or uploaded from your device.',
   },
   {
     index: '06',
-    label: '10-MODULE ARCHITECTURE',
-    title: 'Modern native Kotlin stack',
+    label: 'EFFORTLESS GESTURES',
+    title: 'Built for one hand',
     description:
-      'Kotlin 2.3, Jetpack Compose, Media3 1.10.2, Hilt, Coil 3, and Ktor organized cleanly under GNU GPL v3.0.',
+      'Swipe songs to queue next, swipe album art to skip, double-tap to favorite, and set sleep timers in seconds.',
   },
 ]
 
