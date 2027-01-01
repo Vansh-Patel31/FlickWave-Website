@@ -1,32 +1,62 @@
-# FlickWave Website
+﻿<div align="center">
+  <img src="public/logo.png" alt="FlickWave" width="76" height="76" />
+  <h1>FlickWave Website</h1>
+  <p>
+    Official landing page for <strong>FlickWave</strong> — an open-source, offline-first Android music player.
+  </p>
+  <p>
+    <a href="https://vansh-patel31.github.io/FlickWave-Website/">Live Website</a> ·
+    <a href="https://github.com/Vansh-Patel31/FlickWave">FlickWave App</a> ·
+    <a href="https://github.com/Vansh-Patel31/FlickWave/releases/latest/download/FlickWave.apk">Download APK</a>
+  </p>
+</div>
 
-A scroll-driven 3D marketing and download site for **FlickWave v2.6.3**, the open-source, offline-first Android music player.
+---
 
-## Preview
+## Highlights
+
+- **Pure-white editorial layout** built with `DM Sans`, `Instrument Serif`, and `IBM Plex Mono`.
+- **Scroll-driven 3D smartphone mockup** crafted in brushed natural-titanium CSS 3D with smooth Framer Motion + Lenis choreography.
+- **Interactive Liquid Glass navigation** — live 5-tab bar synced directly with the 3D phone preview.
+- **Live 5-band Equalizer & Smart Cleanup demo** — tweak EQ presets/sliders and toggle auto-filtering for call recordings, voice notes, and short clips.
+- **Synced Lyrics & Theme Switch** — toggle the 3D phone between Crisp Light and Obsidian Dark modes in real time.
+- **Real screenshot support** — drop `home.jpg`, `player.jpg`, `lyrics.jpg`, or `light.jpg` into `public/screens/` and the mockup swaps to them automatically.
+
+## Tech Stack
+
+- **React 19** + **TypeScript**
+- **Vite 8**
+- **Tailwind CSS v4**
+- **Framer Motion** + **Lenis**
+- **Lucide Icons**
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Open `http://localhost:5173/FlickWave-Website/` in your browser.
 
-## Add real app screenshots
+## Build & Lint
 
-Drop optional 1080x1920 JPG screenshots into `public/screens/`:
-
-```text
-public/screens/home.jpg
-public/screens/library.jpg
-public/screens/player.jpg
-public/screens/lyrics.jpg
-public/screens/light.jpg
+```bash
+npm run lint
+npm run build
+npm run preview
 ```
 
-The built-in procedural UI remains available as a sharp fallback, so screenshots are not required.
+## Deployment
 
-## GitHub Pages
+Pushes to `main` automatically build and deploy to GitHub Pages via `.github/workflows/deploy.yml`.
 
-The Vite base path is set to `/FlickWave-Website/`. Push changes to `main` and the included workflow will build and deploy `dist/`.
+## Connect
 
-In repository Settings > Pages, set Source to **GitHub Actions**.
+- **GitHub:** [@Vansh-Patel31](https://github.com/Vansh-Patel31)
+- **Instagram:** [@vansh._.patel31](https://www.instagram.com/vansh._.patel31/)
+- **X (Twitter):** [@FlickForReal69](https://x.com/FlickForReal69)
+
+## License
+
+Licensed under the [GNU General Public License v3.0](LICENSE).
