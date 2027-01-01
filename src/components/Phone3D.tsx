@@ -132,14 +132,14 @@ export function Phone3D({
             <div className="titanium-bezel">
               <div
                 className={[
-                  'titanium-screen transition-colors duration-500',
+                  'titanium-screen theme-sync',
                   isDark ? 'bg-[#0B0B0D]' : 'bg-[#FFFFFF]',
                 ].join(' ')}
               >
                 {/* Crisp status bar */}
                 <div
                   className={[
-                    'relative z-30 flex h-9 items-center justify-between px-6 pt-2 text-[10px] font-semibold tracking-tight transition-colors duration-500',
+                    'relative z-30 flex h-9 items-center justify-between px-6 pt-2 text-[10px] font-semibold tracking-tight transition-colors duration-300 ease-out',
                     isDark ? 'bg-[#0B0B0D] text-white' : 'bg-[#FFFFFF] text-[#0B0B0D]',
                   ].join(' ')}
                 >

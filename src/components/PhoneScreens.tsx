@@ -109,7 +109,7 @@ export function PhoneHomeScreen({
   return (
     <div
       className={[
-        'relative flex h-full flex-col justify-between px-3.5 pb-5 pt-1 transition-colors duration-500',
+        'relative flex h-full flex-col justify-between px-3.5 pb-5 pt-1 transition-colors duration-300 ease-out',
         dark ? 'bg-[#0B0B0D] text-[#F5F5F7]' : 'bg-[#FFFFFF] text-[#0B0B0D]',
       ].join(' ')}
     >
@@ -265,7 +265,7 @@ export function PhonePlayerScreen({ dark, eqGains }: { dark: boolean; eqGains: n
   return (
     <div
       className={[
-        'relative flex h-full flex-col justify-between px-5 pb-6 pt-2 transition-colors duration-500',
+        'relative flex h-full flex-col justify-between px-5 pb-6 pt-2 transition-colors duration-300 ease-out',
         dark ? 'bg-[#0B0B0D] text-[#F5F5F7]' : 'bg-[#F6F6F4] text-[#0B0B0D]',
       ].join(' ')}
     >
@@ -377,7 +377,7 @@ export function PhoneLyricsScreen({ dark }: { dark: boolean }) {
   return (
     <div
       className={[
-        'relative flex h-full flex-col justify-between px-5 pb-6 pt-2 transition-colors duration-500',
+        'relative flex h-full flex-col justify-between px-5 pb-6 pt-2 transition-colors duration-300 ease-out',
         dark ? 'bg-[#0B0B0D] text-[#F5F5F7]' : 'bg-[#FFFFFF] text-[#0B0B0D]',
       ].join(' ')}
     >
@@ -404,7 +404,7 @@ export function PhoneLyricsScreen({ dark }: { dark: boolean }) {
             <p
               key={line}
               className={[
-                'm-0 leading-[1.2] transition-all duration-500',
+                'm-0 leading-[1.2] transition-colors duration-300 ease-out',
                 current
                   ? 'font-serif text-[23px] italic ' + (dark ? 'text-white' : 'text-[#0B0B0D]')
                   : 'text-[14.5px] font-medium tracking-[-0.02em] ' +

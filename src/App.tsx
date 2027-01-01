@@ -469,8 +469,11 @@ export default function App() {
                   FREE DOWNLOAD
                 </div>
 
-                <dl className="mt-9 border-t border-black/[0.1]">
-                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">`n                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">`n                      Latest Version`n                    </dt>
+                                <dl className="mt-9 border-t border-black/[0.1]">
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                      Latest Version
+                    </dt>
                     <dd className="font-mono text-[12px] text-[#0B0B0D]">{release.version}</dd>
                   </div>
                   <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
@@ -487,6 +490,14 @@ export default function App() {
                     </dt>
                     <dd className="font-mono text-[12px] text-[#0B0B0D]">
                       Android 8.0 and newer
+                    </dd>
+                  </div>
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                      Cost &amp; License
+                    </dt>
+                    <dd className="font-mono text-[12px] text-[#0B0B0D]">
+                      Free forever · Open Source (GPL-3.0)
                     </dd>
                   </div>
                 </dl>
@@ -544,8 +555,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Attribution bar */}
-            <div className="mt-20 flex flex-col items-start justify-between gap-3 border-t border-black/[0.09] pt-8 text-[13px] text-[#6B6B73] sm:flex-row sm:items-center">
+                                    {/* Attribution bar */}
+            <div className="mt-20 flex flex-col items-start justify-between gap-4 border-t border-black/[0.09] pt-8 text-[13px] text-[#6B6B73] md:flex-row md:items-center">
               <span>
                 Built by{' '}
                 <a
@@ -559,7 +570,7 @@ export default function App() {
               </span>
               <div className="flex flex-wrap items-center gap-5">
                 <a
-                  href={GITHUB_PROFILE_URL}
+                  href={GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] transition-colors hover:text-[#E50914]"
@@ -587,7 +598,8 @@ export default function App() {
                 </a>
               </div>
               <span className="font-mono text-[11px] uppercase tracking-[0.06em]">
-                Open Source (GPL-3.0)</span>
+                GNU GPL-3.0
+              </span>
             </div>
           </div>
 

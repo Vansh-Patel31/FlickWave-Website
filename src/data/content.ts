@@ -82,6 +82,6 @@ export const SAMPLE_LIBRARY_FILES: SampleAudioFile[] = [
   { name: 'Night Drive — Originals.flac', meta: '03:58 · 24.1 MB', kind: 'music' },
   { name: 'Call_Rec_2026_12_18.m4a', meta: '06:41 · Call Recording', kind: 'call' },
   { name: 'PTT-20261229-WA0014.opus', meta: '00:18 · WhatsApp Voice', kind: 'voicenote' },
-  { name: 'Stillwater — Lumen Trio.mp3', meta: '05:06 · 11.8 MB', kind: 'music' },
+  { name: 'Stillwater — Lumen Trio.flac', meta: '05:06 · 31.2 MB', kind: 'music' },
   { name: 'notification_chime.mp3', meta: '00:04 · 42 KB (<30s)', kind: 'clip' },
 ]
