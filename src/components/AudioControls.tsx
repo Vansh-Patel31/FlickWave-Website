@@ -37,7 +37,7 @@ export function AudioControls({
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#6B6B73] dark:text-[#8E8E93]">
-              5-Band AudioFX Equalizer
+              5-Band Equalizer
             </div>
             <div className="mt-0.5 text-[14px] font-medium text-[#0B0B0D] dark:text-[#F5F5F7]">
               Preset: <span className="font-mono text-[12px] text-[#6B6B73] dark:text-[#8E8E93]">{preset}</span>

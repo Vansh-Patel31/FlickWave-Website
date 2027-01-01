@@ -280,7 +280,7 @@ export function PhonePlayerScreen({ dark, eqGains }: { dark: boolean; eqGains: n
           ].join(' ')}
         >
           <SlidersHorizontal size={8} />
-          AUDIOFX
+          EQUALIZER
         </span>
       </div>
 

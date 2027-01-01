@@ -36,7 +36,7 @@ export default function App() {
   const [eqPreset, setEqPreset] = useState<EqPresetName | 'Custom'>('Studio')
   const [smartFilter, setSmartFilter] = useState(true)
   const [activeScreen, setActiveScreen] = useState<ScreenMode>('home')
-  const [phoneTheme, setPhoneTheme] = useState<PhoneTheme>('light')
+  const [phoneTheme, setPhoneTheme] = useState<PhoneTheme>(() => (typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light'))
   const [siteTheme, setSiteTheme] = useState<'light' | 'dark'>(() => {
     if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
       return 'dark'
@@ -65,6 +65,7 @@ export default function App() {
 
     if (!doc.startViewTransition || reduced) {
       setSiteTheme(next)
+      setPhoneTheme(next)
       return
     }
 
@@ -79,6 +80,8 @@ export default function App() {
     const transition = doc.startViewTransition(() => {
       document.documentElement.classList.toggle('dark', next === 'dark')
       setSiteTheme(next)
+      setPhoneTheme(next)
+      setPhoneTheme(next)
     })
 
     transition.ready.then(() => {
@@ -657,9 +660,7 @@ export default function App() {
                   <ArrowUpRight size={13} />
                 </a>
               </div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.06em]">
-                GNU GPL-3.0
-              </span>
+              <a href="https://github.com/Vansh-Patel31/FlickWave/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] uppercase tracking-[0.06em] transition-colors hover:text-[#0B0B0D] dark:hover:text-[#F5F5F7]">GNU GPL-3.0</a>
             </div>
           </div>
 
