@@ -15,7 +15,21 @@
     <meta name="twitter:title" content="FlickWave — Free Offline Music Player for Android" />
     <meta name="twitter:description" content="Free, ad-free offline Android music player with synced lyrics and smart audio cleanup." />
     <meta name="twitter:image" content="https://vansh-patel31.github.io/FlickWave-Website/logo.png" />
+    <script>
+      try {
+        if (localStorage.getItem('flickwave-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <script>
+      try {
+        if (localStorage.getItem('flickwave-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
@@ -23,7 +37,7 @@
     />
     <title>FlickWave — Offline Android Music Player</title>
   </head>
-  <body class="bg-[#FFFFFF] text-[#0B0B0D] antialiased selection:bg-[#E50914]/15 selection:text-[#0B0B0D]">
+  <body class="bg-[#FFFFFF] text-[#0B0B0D] antialiased selection:bg-[#E50914]/15 selection:text-[#0B0B0D] dark:bg-[#09090B] dark:text-[#F5F5F7] dark:selection:bg-[#E50914]/30 dark:selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

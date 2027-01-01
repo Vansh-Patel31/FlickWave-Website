@@ -37,6 +37,66 @@ export default function App() {
   const [smartFilter, setSmartFilter] = useState(true)
   const [activeScreen, setActiveScreen] = useState<ScreenMode>('home')
   const [phoneTheme, setPhoneTheme] = useState<PhoneTheme>('light')
+  const [siteTheme, setSiteTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof document !== 'undefined' && document.documentElement.classList.contains('dark')) {
+      return 'dark'
+    }
+    return 'light'
+  })
+
+  useEffect(() => {
+    const isDark = siteTheme === 'dark'
+    document.documentElement.classList.toggle('dark', isDark)
+    try {
+      localStorage.setItem('flickwave-theme', siteTheme)
+    } catch {}
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) {
+      meta.setAttribute('content', isDark ? '#09090B' : '#FFFFFF')
+    }
+  }, [siteTheme])
+
+    const toggleSiteTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next = siteTheme === 'dark' ? 'light' : 'dark'
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> }
+    }
+
+    if (!doc.startViewTransition || reduced) {
+      setSiteTheme(next)
+      return
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = rect.left + rect.width / 2
+    const y = rect.top + rect.height / 2
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    )
+
+    const transition = doc.startViewTransition(() => {
+      document.documentElement.classList.toggle('dark', next === 'dark')
+      setSiteTheme(next)
+    })
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 520,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      )
+    })
+  }
 
   const heroRef = useRef<HTMLElement>(null)
   const walkthroughRef = useRef<HTMLElement>(null)
@@ -142,20 +202,20 @@ export default function App() {
   }
 
   return (
-    <div id="top" className="min-h-screen w-full overflow-x-clip bg-[#FFFFFF] text-[#0B0B0D]">
-      <LiquidGlassHeader />
+    <div id="top" className="min-h-screen w-full overflow-x-clip bg-[#FFFFFF] text-[#0B0B0D] dark:text-[#F5F5F7] transition-colors duration-300 ease-out dark:bg-[#09090B] dark:text-[#F5F5F7]">
+      <LiquidGlassHeader siteTheme={siteTheme} onToggleSiteTheme={toggleSiteTheme} />
 
       <main>
         {/* SECTION 1: 3D PHONE SCROLL HERO (@ruixen.ui/phone-scroll-hero) */}
-        <section ref={heroRef} className="relative bg-[#FFFFFF] px-6 pb-20 pt-28 sm:pb-24 sm:pt-32">
+        <section ref={heroRef} className="relative bg-[#FFFFFF] px-6 transition-colors duration-300 ease-out dark:bg-[#09090B] pb-20 pt-28 sm:pb-24 sm:pt-32">
           <div className="mx-auto max-w-6xl">
             <div className="mx-auto max-w-3xl text-center">
-              <p className="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+              <p className="m-0 font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] dark:text-[#8E8E93]">
                 ANDROID 8.0+ <span className="px-1.5 text-[#E50914]">/</span> 100% OFFLINE{' '}
                 <span className="px-1.5 text-[#E50914]">/</span> FREE FOREVER
               </p>
 
-              <h1 className="mt-5 text-[clamp(3rem,6.6vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.04em] text-[#0B0B0D]">
+              <h1 className="mt-5 text-[clamp(3rem,6.6vw,5.5rem)] font-medium leading-[1.02] tracking-[-0.04em] text-[#0B0B0D] dark:text-[#F5F5F7]">
                 Offline music,
                 <br />
                 <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
@@ -163,25 +223,25 @@ export default function App() {
                 </span>
               </h1>
 
-              <p className="mx-auto mt-6 max-w-xl text-[17px] leading-[1.6] text-[#6B6B73]">
+              <p className="mx-auto mt-6 max-w-xl text-[17px] leading-[1.6] text-[#6B6B73] dark:text-[#8E8E93]">
                 A clean, ad-free music player for your downloaded songs—with live synced lyrics, a built-in equalizer, and zero sign-ups.
               </p>
 
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href={APK_URL}
-                  className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#0B0B0D] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#1E1E22]"
+                  className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#0B0B0D] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#1E1E22] dark:bg-[#F5F5F7] dark:text-[#09090B] dark:hover:bg-white"
                 >
                   <Download size={15} />
                   Download FlickWave.apk
-                  <span className="font-mono text-[11px] text-white/60">{release.size}</span>
+                  <span className="font-mono text-[11px] text-white/60 dark:text-[#09090B]/60">{release.size}</span>
                 </a>
 
                 <a
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.12] bg-white px-5 text-[14px] font-medium text-[#0B0B0D] transition-colors hover:bg-[#F6F6F4]"
+                  className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.12] bg-white px-5 text-[14px] font-medium text-[#0B0B0D] dark:text-[#F5F5F7] transition-colors hover:bg-[#F6F6F4] dark:border-white/[0.14] dark:bg-[#111114] dark:text-[#F5F5F7] dark:hover:bg-white/[0.06]"
                 >
                   Open Source on GitHub
                   <ArrowUpRight size={15} />
@@ -212,7 +272,7 @@ export default function App() {
         {/* SECTION 2: INTERACTIVE FEATURE WALKTHROUGH */}
         <section
           ref={walkthroughRef}
-          className="relative border-t border-black/[0.09] bg-[#FFFFFF]"
+          className="relative border-t border-black/[0.09] bg-[#FFFFFF] transition-colors duration-300 ease-out dark:border-white/[0.09] dark:bg-[#09090B]"
         >
           <div className="mx-auto max-w-6xl px-6">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
@@ -253,8 +313,8 @@ export default function App() {
                           className={[
                             'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 transition-colors',
                             active
-                              ? 'border-black/[0.14] bg-[#F6F6F4] text-[#0B0B0D]'
-                              : 'border-transparent text-[#6B6B73] hover:text-[#0B0B0D]',
+                              ? 'border-black/[0.14] bg-[#F6F6F4] text-[#0B0B0D] dark:text-[#F5F5F7] dark:border-white/[0.18] dark:bg-white/[0.06] dark:text-[#F5F5F7]'
+                              : 'border-transparent text-[#6B6B73] dark:text-[#8E8E93] hover:text-[#0B0B0D] dark:hover:text-[#F5F5F7] dark:text-[#F5F5F7]',
                           ].join(' ')}
                         >
                           {active && (
@@ -280,23 +340,23 @@ export default function App() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.6 }}
-                  className="flex min-h-[58vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[76vh]"
+                  className="flex min-h-[58vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] dark:border-white/[0.09] py-16 lg:min-h-[76vh]"
                 >
-                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] dark:text-[#8E8E93]">
                     01 <span className="px-1 text-[#E50914]">/</span> LIQUID GLASS DESIGN
                   </div>
-                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D] dark:text-[#F5F5F7]">
                     Smooth glass,{' '}
                     <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
                       built for your thumb.
                     </span>
                   </h2>
-                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
+                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73] dark:text-[#8E8E93]">
                     Navigate your library with a floating translucent bar that glides effortlessly as you tap—crafted to feel fast, fluid, and uncluttered.
                   </p>
 
-                  <div className="mt-8 rounded-2xl border border-black/[0.09] bg-[#F6F6F4] p-6">
-                    <div className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#6B6B73]">
+                  <div className="mt-8 rounded-2xl border border-black/[0.09] bg-[#F6F6F4] p-6 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111114]">
+                    <div className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#6B6B73] dark:text-[#8E8E93]">
                       <span>Try tapping the navigation bar</span>
                       <span>Synced with phone</span>
                     </div>
@@ -307,7 +367,7 @@ export default function App() {
                         setActiveScreen('home')
                       }}
                       layoutGroupId="showcase-meniscus-tabs"
-                      dark={false}
+                      dark={siteTheme === 'dark'}
                     />
                   </div>
                 </motion.div>
@@ -319,18 +379,18 @@ export default function App() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.6 }}
-                  className="flex min-h-[64vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] py-16 lg:min-h-[82vh]"
+                  className="flex min-h-[64vh] scroll-mt-20 flex-col justify-center border-b border-black/[0.08] dark:border-white/[0.09] py-16 lg:min-h-[82vh]"
                 >
-                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] dark:text-[#8E8E93]">
                     02 <span className="px-1 text-[#E50914]">/</span> SOUND &amp; SMART CLEANUP
                   </div>
-                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D] dark:text-[#F5F5F7]">
                     Rich sound,{' '}
                     <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
                       junk audio gone.
                     </span>
                   </h2>
-                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
+                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73] dark:text-[#8E8E93]">
                     Tune your music with a built-in 5-band equalizer and sleep timer. FlickWave automatically hides call recordings, WhatsApp voice notes, and short notification clips so only real songs play.
                   </p>
 
@@ -355,16 +415,16 @@ export default function App() {
                   transition={{ duration: 0.6 }}
                   className="flex min-h-[56vh] scroll-mt-20 flex-col justify-center py-16 lg:min-h-[72vh]"
                 >
-                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] dark:text-[#8E8E93]">
                     03 <span className="px-1 text-[#E50914]">/</span> SYNCED LYRICS &amp; THEMES
                   </div>
-                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                  <h2 className="mt-4 text-[clamp(2.1rem,3.6vw,3rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D] dark:text-[#F5F5F7]">
                     Sing along,{' '}
                     <span className="font-serif text-[1.06em] font-normal italic tracking-[-0.015em]">
                       even offline.
                     </span>
                   </h2>
-                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73]">
+                  <p className="mt-4 max-w-lg text-[16px] leading-[1.6] text-[#6B6B73] dark:text-[#8E8E93]">
                     Follow live, time-synced lyrics for your songs—automatically saved on your device so they work on flights and commutes. Switch cleanly between Crisp Light and true Obsidian Dark.
                   </p>
 
@@ -372,7 +432,7 @@ export default function App() {
                     <div
                       role="group"
                       aria-label="Phone preview theme"
-                      className="inline-flex rounded-full border border-black/[0.1] bg-[#F6F6F4] p-1"
+                      className="inline-flex rounded-full border border-black/[0.1] bg-[#F6F6F4] p-1 dark:border-white/[0.1] dark:bg-[#111114]"
                     >
                       <button
                         type="button"
@@ -383,8 +443,8 @@ export default function App() {
                         className={[
                           'inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors',
                           phoneTheme === 'light'
-                            ? 'bg-white text-[#0B0B0D] shadow-sm ring-1 ring-black/[0.08]'
-                            : 'text-[#6B6B73] hover:text-[#0B0B0D]',
+                            ? 'bg-white text-[#0B0B0D] shadow-sm ring-1 ring-black/[0.08] dark:bg-white/[0.14] dark:text-[#F5F5F7] dark:ring-white/[0.14]'
+                            : 'text-[#6B6B73] dark:text-[#8E8E93] hover:text-[#0B0B0D] dark:hover:text-[#F5F5F7] dark:text-[#F5F5F7]',
                         ].join(' ')}
                       >
                         <Sun size={14} />
@@ -400,7 +460,7 @@ export default function App() {
                           'inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors',
                           phoneTheme === 'dark'
                             ? 'bg-[#0B0B0D] text-white'
-                            : 'text-[#6B6B73] hover:text-[#0B0B0D]',
+                            : 'text-[#6B6B73] dark:text-[#8E8E93] hover:text-[#0B0B0D] dark:hover:text-[#F5F5F7] dark:text-[#F5F5F7]',
                         ].join(' ')}
                       >
                         <Moon size={14} />
@@ -408,7 +468,7 @@ export default function App() {
                       </button>
                     </div>
 
-                    <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73] dark:text-[#8E8E93]">
                       Saved offline · Works on flights
                     </span>
                   </div>
@@ -419,35 +479,35 @@ export default function App() {
         </section>
 
         {/* SECTION 3: ARCHITECTURAL 6-CELL SPEC MATRIX */}
-        <section className="scroll-mt-20 border-t border-black/[0.09] bg-[#F6F6F4] py-24">
+        <section className="scroll-mt-20 border-t border-black/[0.09] bg-[#F6F6F4] transition-colors duration-300 ease-out dark:border-white/[0.09] dark:bg-[#09090B] py-24">
           <div className="mx-auto max-w-6xl px-6">
             <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] dark:text-[#8E8E93]">
                   EVERYTHING INCLUDED
                 </div>
-                <h2 className="mt-3 text-[clamp(2rem,3.2vw,2.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D]">
+                <h2 className="mt-3 text-[clamp(2rem,3.2vw,2.75rem)] font-medium leading-[1.06] tracking-[-0.035em] text-[#0B0B0D] dark:text-[#F5F5F7]">
                   Simple on the surface.
                 </h2>
               </div>
-              <p className="max-w-sm text-[15px] leading-[1.6] text-[#6B6B73]">
+              <p className="max-w-sm text-[15px] leading-[1.6] text-[#6B6B73] dark:text-[#8E8E93]">
                 Thoughtful everywhere—made for people who just want to press play.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 border-l border-t border-black/[0.1] bg-white md:grid-cols-3">
+            <div className="grid grid-cols-1 border-l border-t border-black/[0.1] bg-white transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111114] md:grid-cols-3">
               {ARCH_SPECS.map((spec) => (
                 <div
                   key={spec.index}
-                  className="border-b border-r border-black/[0.1] p-8 transition-colors hover:bg-[#F6F6F4]/55"
+                  className="border-b border-r border-black/[0.1] p-8 transition-colors hover:bg-[#F6F6F4]/55 dark:border-white/[0.09] dark:hover:bg-white/[0.03]"
                 >
-                  <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#6B6B73]">
+                  <div className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#6B6B73] dark:text-[#8E8E93]">
                     {spec.index} / {spec.label}
                   </div>
-                  <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.02em] text-[#0B0B0D]">
+                  <h3 className="mt-5 text-[18px] font-semibold tracking-[-0.02em] text-[#0B0B0D] dark:text-[#F5F5F7]">
                     {spec.title}
                   </h3>
-                  <p className="mt-2.5 text-[14.5px] leading-[1.6] text-[#6B6B73]">
+                  <p className="mt-2.5 text-[14.5px] leading-[1.6] text-[#6B6B73] dark:text-[#8E8E93]">
                     {spec.description}
                   </p>
                 </div>
@@ -459,44 +519,44 @@ export default function App() {
         {/* SECTION 4: VERIFIED RELEASE SPECS & GIANT WORDMARK FOOTER */}
         <footer
           id="specs"
-          className="scroll-mt-20 overflow-hidden border-t border-black/[0.09] bg-[#FFFFFF] pt-24"
+          className="scroll-mt-20 overflow-hidden border-t border-black/[0.09] bg-[#FFFFFF] transition-colors duration-300 ease-out dark:border-white/[0.09] dark:bg-[#09090B] pt-24"
         >
           <div className="mx-auto max-w-6xl px-6">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
               {/* Left hairline spec table */}
               <div className="lg:col-span-7">
-                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73]">
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B73] dark:text-[#8E8E93]">
                   FREE DOWNLOAD
                 </div>
 
-                                <dl className="mt-9 border-t border-black/[0.1]">
-                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                                <dl className="mt-9 border-t border-black/[0.1] dark:border-white/[0.09]">
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] dark:border-white/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73] dark:text-[#8E8E93]">
                       Latest Version
                     </dt>
-                    <dd className="font-mono text-[12px] text-[#0B0B0D]">{release.version}</dd>
+                    <dd className="font-mono text-[12px] text-[#0B0B0D] dark:text-[#F5F5F7]">{release.version}</dd>
                   </div>
-                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] dark:border-white/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73] dark:text-[#8E8E93]">
                       Download Size
                     </dt>
-                    <dd className="font-mono text-[12px] text-[#0B0B0D]">
+                    <dd className="font-mono text-[12px] text-[#0B0B0D] dark:text-[#F5F5F7]">
                       FlickWave.apk · {release.size}
                     </dd>
                   </div>
-                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] dark:border-white/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73] dark:text-[#8E8E93]">
                       Compatibility
                     </dt>
-                    <dd className="font-mono text-[12px] text-[#0B0B0D]">
+                    <dd className="font-mono text-[12px] text-[#0B0B0D] dark:text-[#F5F5F7]">
                       Android 8.0 and newer
                     </dd>
                   </div>
-                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
-                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73]">
+                  <div className="grid grid-cols-1 gap-1 border-b border-black/[0.09] dark:border-white/[0.09] py-4 sm:grid-cols-[150px_1fr] sm:items-center sm:gap-4">
+                    <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6B6B73] dark:text-[#8E8E93]">
                       Cost &amp; License
                     </dt>
-                    <dd className="font-mono text-[12px] text-[#0B0B0D]">
+                    <dd className="font-mono text-[12px] text-[#0B0B0D] dark:text-[#F5F5F7]">
                       Free forever · Open Source (GPL-3.0)
                     </dd>
                   </div>
@@ -505,38 +565,38 @@ export default function App() {
 
               {/* Right porcelain download panel */}
               <div className="lg:col-span-5 lg:pt-14">
-                <div className="rounded-2xl border border-black/10 bg-[#F6F6F4] p-8">
+                <div className="rounded-2xl border border-black/10 bg-[#F6F6F4] p-8 transition-colors duration-300 dark:border-white/[0.09] dark:bg-[#111114]">
                   <div className="mb-5 flex items-center gap-2.5">
                     <FlickWaveIcon className="h-8 w-8 rounded-[9px]" />
                     <div>
-                      <div className="text-[15px] font-semibold tracking-[-0.02em] text-[#0B0B0D]">
+                      <div className="text-[15px] font-semibold tracking-[-0.02em] text-[#0B0B0D] dark:text-[#F5F5F7]">
                         FlickWave for Android
                       </div>
-                      <div className="font-mono text-[11px] text-[#6B6B73]">
+                      <div className="font-mono text-[11px] text-[#6B6B73] dark:text-[#8E8E93]">
                         {release.version} · Ad-free & Offline
                       </div>
                     </div>
                   </div>
 
-                  <p className="text-[15px] leading-[1.6] text-[#6B6B73]">
+                  <p className="text-[15px] leading-[1.6] text-[#6B6B73] dark:text-[#8E8E93]">
                     Download the free Android app straight from GitHub. Open source with no
                     accounts or ads.
                   </p>
 
                   <a
                     href={APK_URL}
-                    className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0B0B0D] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#1E1E22]"
+                    className="mt-7 inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0B0B0D] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#1E1E22] dark:bg-[#F5F5F7] dark:text-[#09090B] dark:hover:bg-white"
                   >
                     <Download size={15} />
                     Download FlickWave.apk
                   </a>
 
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-5 text-[13px] font-medium text-[#6B6B73]">
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] dark:border-white/[0.09] pt-5 text-[13px] font-medium text-[#6B6B73] dark:text-[#8E8E93]">
                     <a
                       href={RELEASES_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition-colors hover:text-[#0B0B0D]"
+                      className="inline-flex items-center gap-1 transition-colors hover:text-[#0B0B0D] dark:hover:text-[#F5F5F7] dark:text-[#F5F5F7]"
                     >
                       What's New
                       <ArrowUpRight size={14} />
@@ -545,7 +605,7 @@ export default function App() {
                       href={GITHUB_URL}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition-colors hover:text-[#0B0B0D]"
+                      className="inline-flex items-center gap-1 transition-colors hover:text-[#0B0B0D] dark:hover:text-[#F5F5F7] dark:text-[#F5F5F7]"
                     >
                       Source Code
                       <ArrowUpRight size={14} />
@@ -556,14 +616,14 @@ export default function App() {
             </div>
 
                                     {/* Attribution bar */}
-            <div className="mt-20 flex flex-col items-start justify-between gap-4 border-t border-black/[0.09] pt-8 text-[13px] text-[#6B6B73] md:flex-row md:items-center">
+            <div className="mt-20 flex flex-col items-start justify-between gap-4 border-t border-black/[0.09] pt-8 dark:border-white/[0.09] text-[13px] text-[#6B6B73] dark:text-[#8E8E93] md:flex-row md:items-center">
               <span>
                 Built by{' '}
                 <a
                   href={GITHUB_PROFILE_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-medium text-[#0B0B0D] hover:underline"
+                  className="font-medium text-[#0B0B0D] dark:text-[#F5F5F7] hover:underline"
                 >
                   Vansh Patel (@Vansh-Patel31)
                 </a>
@@ -573,7 +633,7 @@ export default function App() {
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] transition-colors hover:text-[#E50914]"
+                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] dark:text-[#F5F5F7] transition-colors hover:text-[#E50914]"
                 >
                   GitHub
                   <ArrowUpRight size={13} />
@@ -582,7 +642,7 @@ export default function App() {
                   href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] transition-colors hover:text-[#E50914]"
+                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] dark:text-[#F5F5F7] transition-colors hover:text-[#E50914]"
                 >
                   Instagram
                   <ArrowUpRight size={13} />
@@ -591,7 +651,7 @@ export default function App() {
                   href={X_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] transition-colors hover:text-[#E50914]"
+                  className="inline-flex items-center gap-1 font-medium text-[#0B0B0D] dark:text-[#F5F5F7] transition-colors hover:text-[#E50914]"
                 >
                   X (Twitter)
                   <ArrowUpRight size={13} />
@@ -605,7 +665,7 @@ export default function App() {
 
           {/* Giant Architectural Wordmark Footer (@kedhareswer/kiln-wordmark-footer) */}
           <div className="mt-10 select-none overflow-hidden px-3 pb-2 text-center" aria-hidden="true">
-            <div className="text-[clamp(4.2rem,17.2vw,16.5rem)] font-bold leading-[0.82] tracking-[-0.055em] text-[#0B0B0D]">
+            <div className="text-[clamp(4.2rem,17.2vw,16.5rem)] font-bold leading-[0.82] tracking-[-0.055em] text-[#0B0B0D] dark:text-[#F5F5F7]">
               FLICKWAVE
             </div>
           </div>
