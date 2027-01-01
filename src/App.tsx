@@ -143,7 +143,7 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen w-full overflow-x-clip bg-[#FFFFFF] text-[#0B0B0D]">
-      <LiquidGlassHeader version={release.version} />
+      <LiquidGlassHeader />
 
       <main>
         {/* SECTION 1: 3D PHONE SCROLL HERO (@ruixen.ui/phone-scroll-hero) */}

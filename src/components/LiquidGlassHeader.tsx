@@ -11,11 +11,7 @@ const NAV_ITEMS = [
   { label: 'Features', href: '#specs' },
 ] as const
 
-interface LiquidGlassHeaderProps {
-  version: string
-}
-
-export function LiquidGlassHeader({ version }: LiquidGlassHeaderProps) {
+export function LiquidGlassHeader() {
   const [hovered, setHovered] = useState<string | null>(null)
 
   return (
@@ -27,7 +23,6 @@ export function LiquidGlassHeader({ version }: LiquidGlassHeaderProps) {
           <span className="text-[15px] font-semibold tracking-[-0.025em] text-[#0B0B0D]">
             FlickWave
           </span>
-          <span className="font-mono text-[11px] text-[#6B6B73]">{version}</span>
         </a>
 
         {/* Center optical glass nav with gliding lens */}

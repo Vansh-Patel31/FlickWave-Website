@@ -125,7 +125,6 @@ body {
   height: 100%;
   border-radius: 36px;
   overflow: hidden;
-  background: #f6f6f4;
   isolation: isolate;
 }
 
